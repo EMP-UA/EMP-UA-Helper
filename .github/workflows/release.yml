@@ -9,11 +9,13 @@
 #       - win-x86  — self-contained, один exe, Windows 32-bit.
 #     Кожен зіп містить лише програму, README.md і LICENSE. Перед
 #     запакуванням окремий крок гарантовано перевіряє, що в публікації немає
-#     appsettings.json, templates.json, content-cache.json, *.pdb чи logs/ —
+#     appsettings.json, templates.json, content-cache.json, history.json,
+#     *.pdb чи logs/ —
 #     усе це локальне й не повинне потрапити в реліз. Усі три зіпи
 #     прикріплюються до одного GitHub Release. Опис Release — розділ
 #     `**vX.Y.Z**` з CHANGELOG.md цього тегу; якщо розділу немає, збірка
-#     зупиняється.
+#     зупиняється. Збірка зупиняється й тоді, коли <Version> у
+#     Directory.Build.props не збігається з тегом.
 # EN: Auto-builds a release. Triggered:
 #       - by pushing a vX.Y.Z tag (e.g. v1.5.0);
 #       - manually (Actions -> Release -> Run workflow, or
@@ -24,11 +26,13 @@
 #       - win-x86  — self-contained, single exe, Windows 32-bit.
 #     Each zip contains only the application, README.md and LICENSE. Before
 #     zipping, a dedicated step guarantees the publish output contains no
-#     appsettings.json, templates.json, content-cache.json, *.pdb or logs/ —
+#     appsettings.json, templates.json, content-cache.json, history.json,
+#     *.pdb or logs/ —
 #     all of those are local-only and must never reach a release. All three
 #     zips are attached to a single GitHub Release. The Release description
 #     is the `**vX.Y.Z**` section of that tag's CHANGELOG.md; the build stops
-#     if the section is missing.
+#     if the section is missing. The build also stops when <Version> in
+#     Directory.Build.props doesn't match the tag.
 # =============================================================================
 name: Release
 
@@ -73,6 +77,17 @@ jobs:
         with:
           ref: ${{ env.TAG }}
 
+      # UA: Версія з Directory.Build.props — та, яку програма показує й
+      #     передає в User-Agent; вона має збігатися з тегом релізу
+      # EN: The version from Directory.Build.props is the one the app shows and
+      #     sends in its User-Agent; it must match the release tag
+      - name: Verify version matches tag / Перевірка версії
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Raw
+          $version = "$($props.Project.PropertyGroup.Version)".Trim()
+          if ("v$version" -ne $env:TAG) { throw "Directory.Build.props Version '$version' does not match tag '$($env:TAG)'" }
+
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v6
         with:
@@ -95,18 +110,18 @@ jobs:
           Remove-Item "publish/${{ matrix.variant }}/*.pdb" -ErrorAction SilentlyContinue
 
       # UA: Обов'язкова перевірка перед запакуванням — реальні налаштування,
-      #     персональні шаблони, локальний кеш, символи відлагодження чи логи
-      #     ніколи не повинні потрапити в публічний zip. Якщо щось із цього
-      #     знайдено — збірка падає, а не мовчки публікується.
+      #     персональні шаблони, локальний кеш, історія повідомлень, символи
+      #     відлагодження чи логи ніколи не повинні потрапити в публічний zip.
+      #     Якщо щось із цього знайдено — збірка падає, а не мовчки публікується.
       # EN: Mandatory check before zipping — real settings, personal
-      #     templates, the local cache, debug symbols or logs must never end
-      #     up in the public zip. If any of this is found, the build fails
-      #     instead of silently publishing.
+      #     templates, the local cache, the message history, debug symbols or
+      #     logs must never end up in the public zip. If any of this is found,
+      #     the build fails instead of silently publishing.
       - name: Verify no secrets or debug artifacts / Перевірка на відсутність секретів і дебагу
         shell: pwsh
         run: |
           $publishDir = "publish/${{ matrix.variant }}"
-          $forbiddenFiles = @("appsettings.json", "templates.json", "content-cache.json")
+          $forbiddenFiles = @("appsettings.json", "templates.json", "content-cache.json", "history.json", "history.json.tmp")
           $found = @()
 
           foreach ($name in $forbiddenFiles) {

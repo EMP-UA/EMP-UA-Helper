@@ -25,6 +25,10 @@ namespace EMP.UAHelper.WPF
 
         private NotifyIcon? _trayIcon;
 
+        // UA: Відкрите вікно «Про програму» — повторний вибір пункту лише активує його
+        // EN: The open About window — choosing the item again just activates it
+        private AboutWindow? _aboutWindow;
+
         public TrayService(
             AppSettings settings,
             TemplateService templateService,
@@ -90,6 +94,7 @@ namespace EMP.UAHelper.WPF
 
             menu.Items.Add(_loc.Get("tray.settings"), null, (s, e) => OpenSettings());
             menu.Items.Add(_loc.Get("tray.edit_templates"), null, (s, e) => OpenTemplateEditor());
+            menu.Items.Add(_loc.Get("tray.about"), null, (s, e) => OpenAbout());
 
             menu.Items.Add(new ToolStripSeparator());
 
@@ -100,6 +105,19 @@ namespace EMP.UAHelper.WPF
             });
 
             _trayIcon.ContextMenuStrip = menu;
+        }
+
+        private void OpenAbout()
+        {
+            if (_aboutWindow != null)
+            {
+                _aboutWindow.Activate();
+                return;
+            }
+
+            _aboutWindow = new AboutWindow(_loc);
+            _aboutWindow.Closed += (_, _) => _aboutWindow = null;
+            _aboutWindow.Show();
         }
 
         private void OpenTemplateEditor()

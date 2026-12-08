@@ -138,8 +138,10 @@ namespace EMP.UAHelper.Core.Services
                                                   bool sendToTelegram = true, bool sendToDiscord = true,
                                                   string? telegramChatId = null, bool isTest = false)
         {
-            var urlLabel = string.IsNullOrEmpty(video.Url) ? "no-url" : video.Url;
-            await _crashLogService.LogInfoAsync($"{TestMark(isTest)}[{video.Type}] {video.Title} ({urlLabel})");
+            // UA: У лог іде лише ID відео — без назви й URL
+            // EN: Only the video ID goes to the log — no title or URL
+            var idLabel = string.IsNullOrEmpty(video.VideoId) ? "no-id" : video.VideoId;
+            await _crashLogService.LogInfoAsync($"{TestMark(isTest)}[{video.Type}] id={idLabel}");
 
             string? telegramNote = null;
             var telegramTask = RunAsync(NotificationPlatform.Telegram, _telegramService != null && sendToTelegram,

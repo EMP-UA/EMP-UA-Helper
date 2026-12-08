@@ -9,21 +9,34 @@
 //     Telegram.Bot (RetryCount/RetryThreshold), невидимими для коду
 //     програми. Для кожного запиту в лог потрапляють: ціль (метод API чи
 //     вебхук), час початку, тривалість, HTTP-статус, заголовки
-//     rate-limit, тіло JSON-запиту й тіло відповіді з помилкою.
-//     Секрети (токен бота, токен вебхука) НІКОЛИ не потрапляють у лог:
-//     повний URL не логується — лише його безпечний опис, а будь-який
-//     текст додатково проходить через функцію очищення перед записом.
+//     rate-limit та структурований підсумок запиту й відповіді (див.
+//     HttpLogSummary): довжина тексту, кількість посилань і розмітки, ID
+//     відео, короткий хеш тексту, параметри прев'ю, ID повідомлення,
+//     опис помилки платформи. Для YouTube-посилань додається інтервал від
+//     попереднього запиту з тим самим відео та ознака, що той запит ішов в
+//     інший чат чи канал.
+//     Вміст повідомлень у лог НЕ потрапляє. Секрети (токен бота, токен
+//     вебхука) також: повний URL не логується — лише його безпечний опис,
+//     а будь-який текст додатково проходить через функцію очищення.
 // EN: Diagnostic HTTP handler for Telegram and Discord. Logs EVERY actual
 //     HTTP request — including the Telegram.Bot library's automatic retries
 //     (RetryCount/RetryThreshold), invisible to the application code. For
 //     each request the log gets: the target (API method or webhook), start
-//     time, duration, HTTP status, rate-limit headers, the JSON request
-//     body and the error response body.
-//     Secrets (bot token, webhook token) NEVER reach the log: the full URL
-//     isn't logged — only a safe description of it — and any text
-//     additionally goes through the scrubbing function before writing.
+//     time, duration, HTTP status, rate-limit headers and a structured
+//     summary of the request and response (see HttpLogSummary): text
+//     length, number of links and markup elements, video ID, a short text
+//     hash, preview options, message ID, the platform's error description.
+//     For YouTube links the interval since the previous request with the
+//     same video is added, plus a flag telling whether that request went to
+//     a different chat or channel.
+//     Message content does NOT reach the log. Neither do secrets (bot
+//     token, webhook token): the full URL isn't logged — only a safe
+//     description of it — and any text additionally goes through the
+//     scrubbing function.
 // =============================================================================
+using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 
@@ -31,9 +44,21 @@ namespace EMP.UAHelper.Core.Services
 {
     public sealed partial class HttpLogHandler : DelegatingHandler
     {
-        // UA: Обмеження довжини тіла в одному рядку логу
-        // EN: Body length cap per log line
-        private const int MaxBodyLogLength = 2000;
+        // UA: Тіла довші за цей ліміт не розбираються — лише їхня довжина
+        // EN: Bodies longer than this are not parsed — only their length
+        private const int MaxParsedBodyLength = 200_000;
+
+        // UA: Скільки різних відео пам'ятає лічильник інтервалів
+        // EN: How many distinct videos the interval tracker remembers
+        private const int MaxTrackedUrls = 64;
+
+        // UA: Час і мітка чату останнього запиту з цим відео. Пам'ять процесу,
+        //     спільна для всіх екземплярів обробника (сервіс перестворюється
+        //     при зміні налаштувань); на диск не зберігається
+        // EN: The time and chat label of the last request with this video.
+        //     Process memory shared by all handler instances (the service is
+        //     recreated on settings changes); never written to disk
+        private static readonly ConcurrentDictionary<string, (DateTime At, string Channel)> LastByUrl = new();
 
         // UA: Заголовки rate-limit, які варто бачити в лозі. Discord надсилає
         //     X-RateLimit-* у кожній відповіді, Retry-After — при 429;
@@ -55,15 +80,23 @@ namespace EMP.UAHelper.Core.Services
         private readonly string _tag;
         private readonly Func<Uri?, string> _describeTarget;
         private readonly Func<string, string> _redact;
+        private readonly Func<string, RequestSummary> _summarizeRequest;
+        private readonly Func<string, string> _summarizeSuccess;
+        private readonly Func<string, string> _summarizeError;
 
         private HttpLogHandler(CrashLogService log, string tag,
-            Func<Uri?, string> describeTarget, Func<string, string> redact)
+            Func<Uri?, string> describeTarget, Func<string, string> redact,
+            Func<string, RequestSummary> summarizeRequest,
+            Func<string, string> summarizeSuccess, Func<string, string> summarizeError)
             : base(new HttpClientHandler())
         {
             _log = log;
             _tag = tag;
             _describeTarget = describeTarget;
             _redact = redact;
+            _summarizeRequest = summarizeRequest;
+            _summarizeSuccess = summarizeSuccess;
+            _summarizeError = summarizeError;
         }
 
         // UA: Telegram: URL має вигляд /bot<токен>/<метод> — у лог іде лише
@@ -77,7 +110,8 @@ namespace EMP.UAHelper.Core.Services
                     var last = uri?.Segments.LastOrDefault();
                     return string.IsNullOrEmpty(last) ? "?" : last.Trim('/');
                 },
-                text => string.IsNullOrEmpty(botToken) ? text : text.Replace(botToken, "***"));
+                text => string.IsNullOrEmpty(botToken) ? text : text.Replace(botToken, "***"),
+                HttpLogSummary.TelegramRequest, HttpLogSummary.TelegramSuccess, HttpLogSummary.TelegramError);
 
         // UA: Discord: URL має вигляд /api/webhooks/<id>/<токен>. У лог іде
         //     лише "webhook …<останні 4 цифри id>" (щоб розрізняти канали) і
@@ -96,7 +130,8 @@ namespace EMP.UAHelper.Core.Services
                     var shortId = id.Length > 4 ? id[^4..] : id;
                     return $"webhook …{shortId}{uri.Query}";
                 },
-                text => DiscordWebhookPath().Replace(text, "/api/webhooks/***"));
+                text => DiscordWebhookPath().Replace(text, "/api/webhooks/***"),
+                HttpLogSummary.DiscordRequest, HttpLogSummary.DiscordSuccess, HttpLogSummary.DiscordError);
 
         [GeneratedRegex(@"/api/webhooks/(?<id>\d+)/[A-Za-z0-9_\-\.]+")]
         private static partial Regex DiscordWebhookPath();
@@ -105,9 +140,20 @@ namespace EMP.UAHelper.Core.Services
             HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var target = _describeTarget(request.RequestUri);
-            var requestBody = await ReadLoggableBodyAsync(request.Content);
+            var requestBody = await ReadBodyAsync(request.Content);
 
-            await SafeLogAsync(false, $"[{_tag}] → {request.Method} {target} {requestBody}");
+            string requestLine;
+            if (requestBody.Json != null)
+            {
+                var summary = _summarizeRequest(requestBody.Json);
+                requestLine = $"{summary.Text}{DescribeSameUrl(summary.VideoId, summary.Channel ?? target)}";
+            }
+            else
+            {
+                requestLine = requestBody.Placeholder;
+            }
+
+            await SafeLogAsync(false, $"[{_tag}] → {request.Method} {target} {requestLine}");
 
             var stopwatch = Stopwatch.StartNew();
             HttpResponseMessage response;
@@ -124,16 +170,18 @@ namespace EMP.UAHelper.Core.Services
             }
 
             stopwatch.Stop();
-            var summary = $"[{_tag}] ← {target}: HTTP {(int)response.StatusCode}, {stopwatch.ElapsedMilliseconds} ms{FormatRateLimitHeaders(response)}";
+            var statusLine = $"[{_tag}] ← {target}: HTTP {(int)response.StatusCode}, {stopwatch.ElapsedMilliseconds} ms{FormatRateLimitHeaders(response)}";
+            var responseBody = await ReadBodyAsync(response.Content);
 
             if (response.IsSuccessStatusCode)
             {
-                await SafeLogAsync(false, summary);
+                await SafeLogAsync(false,
+                    responseBody.Json != null ? $"{statusLine} — {_summarizeSuccess(responseBody.Json)}" : statusLine);
             }
             else
             {
-                var responseBody = await ReadLoggableBodyAsync(response.Content);
-                await SafeLogAsync(true, $"{summary} — {responseBody}");
+                var detail = responseBody.Json != null ? _summarizeError(responseBody.Json) : responseBody.Placeholder;
+                await SafeLogAsync(true, $"{statusLine} — {detail}");
             }
 
             return response;
@@ -152,32 +200,75 @@ namespace EMP.UAHelper.Core.Services
         }
 
         // UA: JSON і текст читаються з буфера (повторне читання бібліотекою
-        //     лишається можливим); multipart (зображення) не читається —
-        //     у лог іде лише тип і розмір
+        //     лишається можливим); multipart і зображення не читаються —
+        //     у лог іде лише тип і розмір. Json — очищений від секретів
+        //     текст для розбору, Placeholder — рядок для логу, коли розбір
+        //     неможливий
         // EN: JSON and text are read from a buffer (the library can still
-        //     read them again); multipart (images) isn't read — only the type
-        //     and size go to the log
-        private async Task<string> ReadLoggableBodyAsync(HttpContent? content)
+        //     read them again); multipart and images aren't read — only the
+        //     type and size go to the log. Json is the secret-free text to
+        //     parse, Placeholder is the log string when parsing isn't possible
+        private async Task<(string? Json, string Placeholder)> ReadBodyAsync(HttpContent? content)
         {
-            if (content == null) return "(без тіла / no body)";
+            const string noBody = "(без тіла / no body)";
+            if (content == null) return (null, noBody);
 
             try
             {
                 var mediaType = content.Headers.ContentType?.MediaType ?? string.Empty;
+                if (mediaType.Length == 0 && content.Headers.ContentLength is null or 0)
+                    return (null, noBody);
+
                 if (!mediaType.Contains("json") && !mediaType.StartsWith("text/"))
-                    return $"({mediaType}, {content.Headers.ContentLength?.ToString() ?? "?"} B)";
+                    return (null, $"({mediaType}, {content.Headers.ContentLength?.ToString() ?? "?"} B)");
 
                 await content.LoadIntoBufferAsync();
                 var body = _redact(await content.ReadAsStringAsync());
-                return body.Length > MaxBodyLogLength
-                    ? body[..MaxBodyLogLength] + "…"
-                    : body;
+                if (body.Length == 0) return (null, noBody);
+
+                return body.Length > MaxParsedBodyLength
+                    ? (null, $"({mediaType}, {body.Length.ToString(CultureInfo.InvariantCulture)} chars)")
+                    : (body, string.Empty);
             }
             catch (Exception ex)
             {
-                return $"(тіло не прочитано / body not read: {ex.GetType().Name})";
+                return (null, $"(тіло не прочитано / body not read: {ex.GetType().Name})");
             }
         }
+
+        // UA: Для запиту з YouTube-посиланням повертає ID відео, інтервал від
+        //     попереднього запиту з тим самим відео (sameUrl=+…) і ознаку,
+        //     чи той запит ішов у той самий чат (prevChat=same/other)
+        // EN: For a request with a YouTube link returns the video ID, the
+        //     interval since the previous request with the same video
+        //     (sameUrl=+…) and whether that request went to the same chat
+        //     (prevChat=same/other)
+        private string DescribeSameUrl(string? videoId, string channel)
+        {
+            if (videoId == null) return string.Empty;
+
+            var now = DateTime.UtcNow;
+            var key = $"{_tag}:{videoId}";
+            var result = LastByUrl.TryGetValue(key, out var previous)
+                ? $" yt={videoId} sameUrl=+{FormatInterval(now - previous.At)} prevChat={(previous.Channel == channel ? "same" : "other")}"
+                : $" yt={videoId} sameUrl=first";
+
+            LastByUrl[key] = (now, channel);
+
+            if (LastByUrl.Count > MaxTrackedUrls)
+            {
+                var surplus = LastByUrl.Count - MaxTrackedUrls;
+                foreach (var oldest in LastByUrl.OrderBy(pair => pair.Value.At).Take(surplus).Select(pair => pair.Key).ToList())
+                    LastByUrl.TryRemove(oldest, out _);
+            }
+
+            return result;
+        }
+
+        private static string FormatInterval(TimeSpan interval)
+            => interval.TotalSeconds < 60
+                ? $"{interval.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture)}s"
+                : $"{(int)interval.TotalMinutes}m{interval.Seconds:00}s";
 
         // UA: Збій логування не повинен впливати на сам запит
         // EN: A logging failure must not affect the request itself

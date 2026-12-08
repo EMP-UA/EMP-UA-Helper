@@ -1,0 +1,87 @@
+﻿<!-- Author: EMP_UA | https://github.com/EMP-UA/EMP-UA-Helper -->
+<!-- Donate: https://ko-fi.com/emp_ua -->
+<!-- UA: Вікно перенесення тексту між платформами — показує перетворений
+     текст, його довжину відносно ліміту й попередження про зміни. Поле
+     цільової платформи змінюється лише після явного підтвердження.
+     EN: Text transfer window between platforms — shows the converted text,
+     its length against the limit and warnings about changes. The target
+     platform's field changes only after explicit confirmation. -->
+<Window x:Class="EMP.UAHelper.WPF.MarkupConvertWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="720" MinWidth="520" MaxWidth="900"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="{DynamicResource BgBase}">
+
+    <Window.Resources>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource AccentBtn}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="24,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentHov}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BgCard}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource BgCardHov}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="28,24,28,24">
+        <TextBlock x:Name="TxtHeader" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentText}"
+                   TextWrapping="Wrap"/>
+
+        <TextBlock x:Name="TxtResultLabel" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrim}"
+                   TextWrapping="Wrap" Margin="0,14,0,4"/>
+
+        <!-- UA: Результат лише для читання — правки робляться вже в полі
+                 платформи після вставки
+             EN: The result is read-only — edits are made in the platform
+                 field after inserting -->
+        <TextBox x:Name="ResultBox" IsReadOnly="True" Height="240"
+                 TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                 FontFamily="Consolas" FontSize="13" Padding="10,8"
+                 Background="{DynamicResource InputBg}" Foreground="{DynamicResource TextPrim}" BorderBrush="{DynamicResource InputBd}" BorderThickness="1"
+                 SelectionBrush="{DynamicResource Accent}"/>
+
+        <TextBlock x:Name="TxtLength" FontSize="13" HorizontalAlignment="Right" Margin="0,4,0,0"/>
+
+        <TextBlock x:Name="TxtWarningsLabel" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrim}"
+                   TextWrapping="Wrap" Margin="0,12,0,4"/>
+
+        <!-- UA: Рядки попереджень додаються з коду / EN: Warning lines are added from code -->
+        <StackPanel x:Name="PanelWarnings"/>
+
+        <TextBlock x:Name="TxtReplaceNote" FontSize="13" Foreground="{DynamicResource StatusAmber}" TextWrapping="Wrap"
+                   Margin="0,12,0,0" Visibility="Collapsed"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button x:Name="BtnCopy" Style="{StaticResource SecondaryButton}" Click="BtnCopy_Click"/>
+            <Button x:Name="BtnCancel" Style="{StaticResource SecondaryButton}" IsCancel="True"
+                    Margin="10,0,0,0" Click="BtnCancel_Click"/>
+            <Button x:Name="BtnApply" Style="{StaticResource PrimaryButton}"
+                    Margin="10,0,0,0" Click="BtnApply_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

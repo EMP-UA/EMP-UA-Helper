@@ -13,60 +13,60 @@
         MinHeight="700" MinWidth="500"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResize"
-        Background="#0D0A14">
+        Background="{DynamicResource BgBase}">
 
     <Window.Resources>
         <Style x:Key="FieldLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#E8E0F0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrim}"/>
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Margin" Value="0,12,0,3"/>
         </Style>
 
         <Style x:Key="FieldHint" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#B8A8D0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSec}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Margin" Value="0,0,0,3"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
         <Style x:Key="WarningHint" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#E0A030"/>
+            <Setter Property="Foreground" Value="{DynamicResource StatusAmber}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Margin" Value="0,2,0,0"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
         <Style x:Key="InputField" TargetType="TextBox">
-            <Setter Property="Background" Value="#1A1425"/>
-            <Setter Property="Foreground" Value="#E8E0F0"/>
-            <Setter Property="BorderBrush" Value="#3D2B5E"/>
+            <Setter Property="Background" Value="{DynamicResource InputBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrim}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBd}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,8"/>
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Height" Value="38"/>
-            <Setter Property="SelectionBrush" Value="#8A46C1"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
         </Style>
 
         <Style x:Key="EmpButton" TargetType="Button">
-            <Setter Property="Background" Value="#8A46C1"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBtn}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="24,10"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#C989F3"/>
+                    <Setter Property="Background" Value="{DynamicResource AccentHov}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="LangButton" TargetType="Button">
-            <Setter Property="Background" Value="#1A1425"/>
-            <Setter Property="Foreground" Value="#C989F3"/>
-            <Setter Property="BorderBrush" Value="#8A46C1"/>
+            <Setter Property="Background" Value="{DynamicResource BgCard}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="12,5"/>
             <Setter Property="FontSize" Value="13"/>
@@ -74,13 +74,13 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#3D2B5E"/>
+                    <Setter Property="Background" Value="{DynamicResource BgCardHov}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="AutoCheckBox" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="#E8E0F0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrim}"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -88,9 +88,9 @@
         </Style>
 
         <Style x:Key="PreviewBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#1A1425"/>
-            <Setter Property="Foreground" Value="#B8A8D0"/>
-            <Setter Property="BorderBrush" Value="#3D2B5E"/>
+            <Setter Property="Background" Value="{DynamicResource InputBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSec}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBd}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,8"/>
             <Setter Property="FontFamily" Value="Consolas"/>
@@ -104,7 +104,7 @@
         </Style>
 
         <Style x:Key="PlatformPreviewLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#C989F3"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Margin" Value="0,10,0,3"/>
@@ -112,7 +112,7 @@
 
         <Style x:Key="PickerToggleButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#C989F3"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="Padding" Value="0,8,0,4"/>
@@ -120,13 +120,13 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Foreground" Value="#8A46C1"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="DarkListBox" TargetType="ListBox">
-            <Setter Property="Background" Value="#1A1425"/>
+            <Setter Property="Background" Value="{DynamicResource InputBg}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="4"/>
         </Style>
@@ -144,10 +144,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ItemBorder" Property="Background" Value="#3D2B5E"/>
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource BgCardHov}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="ItemBorder" Property="Background" Value="#8A46C1"/>
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource AccentBtn}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -166,9 +166,9 @@
              EN: Compact square icon button — for the date/time pickers
                  (📅/🕐) and the "now" buttons (⏱) next to date/time fields -->
         <Style x:Key="IconButton" TargetType="Button">
-            <Setter Property="Background" Value="#1A1425"/>
-            <Setter Property="Foreground" Value="#C989F3"/>
-            <Setter Property="BorderBrush" Value="#3D2B5E"/>
+            <Setter Property="Background" Value="{DynamicResource BgCard}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BdNorm}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Width" Value="42"/>
             <Setter Property="Height" Value="38"/>
@@ -176,7 +176,7 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#3D2B5E"/>
+                    <Setter Property="Background" Value="{DynamicResource BgCardHov}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -192,7 +192,29 @@
             <Setter Property="Height" Value="30"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="Margin" Value="0,0,4,4"/>
+        </Style>
+
+        <!-- UA: Кнопка перенесення тексту в поле іншої платформи — того ж
+                 вигляду, що й кнопки форматування, але ширина за вмістом і
+                 відступ ліворуч, щоб відокремити її від розмітки
+             EN: The button that transfers the text into the other
+                 platform's field — same look as the formatting buttons, but
+                 sized to its content and offset to the left to set it apart
+                 from the markup buttons -->
+        <Style x:Key="TransferToolButton" TargetType="Button" BasedOn="{StaticResource FormatToolButton}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Margin" Value="8,0,4,4"/>
+        </Style>
+
+        <!-- UA: Кнопка, що розгортає/згортає довідку з кодів розмітки під полем
+             EN: The button that expands/collapses the markup code reference
+                 below the field -->
+        <Style x:Key="HintToggleButton" TargetType="Button" BasedOn="{StaticResource TransferToolButton}">
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="0,4,0,4"/>
         </Style>
     </Window.Resources>
 
@@ -209,7 +231,7 @@
 
                 <TextBlock x:Name="TxtHeader"
                            Grid.Column="0"
-                           Foreground="#C989F3" FontSize="20" FontWeight="Bold"/>
+                           Foreground="{DynamicResource AccentText}" FontSize="20" FontWeight="Bold"/>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal"
                             VerticalAlignment="Center" Margin="8,0,0,0">
@@ -224,7 +246,7 @@
             </Grid>
 
             <TextBlock x:Name="TxtDescription"
-                       Foreground="#B8A8D0" FontSize="13" Margin="0,6,0,0"
+                       Foreground="{DynamicResource TextSec}" FontSize="13" Margin="0,6,0,0"
                        TextWrapping="Wrap"/>
 
             <!-- UA: Перевірка з'єднання з Telegram/Discord ДО фактичної
@@ -247,8 +269,10 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
-                    <TextBlock x:Name="TxtConnTelegram" Style="{StaticResource FieldHint}" FontSize="13"/>
-                    <TextBlock x:Name="TxtConnDiscord" Style="{StaticResource FieldHint}" FontSize="13"/>
+                    <TextBlock x:Name="TxtConnTelegram" Style="{StaticResource FieldHint}" FontSize="13"
+                               FontWeight="{DynamicResource StatusFontWeight}"/>
+                    <TextBlock x:Name="TxtConnDiscord" Style="{StaticResource FieldHint}" FontSize="13"
+                               FontWeight="{DynamicResource StatusFontWeight}"/>
                 </StackPanel>
                 <Button x:Name="BtnRecheckConnection" Grid.Column="1" Content="🔄"
                         Style="{StaticResource FormatToolButton}"
@@ -313,7 +337,7 @@
                 <TextBlock x:Name="TxtChannelHint" Style="{StaticResource FieldHint}"/>
             </StackPanel>
 
-            <Rectangle Height="1" Fill="#3D2B5E" Margin="0,12,0,0"/>
+            <Rectangle Height="1" Fill="{DynamicResource BdNorm}" Margin="0,12,0,0"/>
 
             <!-- UA: Режим за шаблоном — приклад, автопідбір, поля заголовка/типу/URL/дати
                  EN: Template mode — preview, auto-pick, title/type/url/date fields -->
@@ -328,7 +352,7 @@
             <!-- UA: Мініатюра — з'являється лише коли вдалось розпізнати джерело
                  EN: Thumbnail — appears only when a source is successfully resolved -->
             <Border x:Name="PanelThumbnail" Visibility="Collapsed" Margin="0,12,0,0"
-                    Background="#1A1425" BorderBrush="#3D2B5E" BorderThickness="1"
+                    Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BdNorm}" BorderThickness="1"
                     HorizontalAlignment="Left">
                 <StackPanel>
                     <Image x:Name="PreviewThumbnail" Width="280" Height="158" Stretch="UniformToFill"/>
@@ -430,7 +454,7 @@
                 <TextBlock x:Name="TxtPickerHint" Style="{StaticResource FieldHint}"/>
 
                 <Border x:Name="PanelPickerList" Visibility="Collapsed" Margin="0,4,0,0"
-                        BorderBrush="#3D2B5E" BorderThickness="1">
+                        BorderBrush="{DynamicResource BdNorm}" BorderThickness="1">
                     <ListBox x:Name="CandidatesList" Style="{StaticResource DarkListBox}"
                              ItemContainerStyle="{StaticResource DarkListBoxItem}"
                              MaxHeight="240"
@@ -442,13 +466,13 @@
                                         <ColumnDefinition Width="72"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Width="72" Height="40" Background="#0D0A14">
+                                    <Border Grid.Column="0" Width="72" Height="40" Background="{DynamicResource BgBase}">
                                         <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"/>
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Title}" Foreground="#E8E0F0"
+                                        <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrim}"
                                                    FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding SubLabel}" Foreground="#B8A8D0" FontSize="11"/>
+                                        <TextBlock Text="{Binding SubLabel}" Foreground="{DynamicResource TextSec}" FontSize="11"/>
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -457,7 +481,7 @@
                 </Border>
             </StackPanel>
 
-            <Rectangle Height="1" Fill="#3D2B5E" Margin="0,16,0,0"/>
+            <Rectangle Height="1" Fill="{DynamicResource BdNorm}" Margin="0,16,0,0"/>
 
             <TextBlock x:Name="TxtTitleLabel" Style="{StaticResource FieldLabel}"/>
             <TextBox x:Name="TitleInput" Style="{StaticResource InputField}"
@@ -524,6 +548,22 @@
                      platform-specific -->
             <StackPanel x:Name="PanelRawMode" Visibility="Collapsed">
 
+                <!-- UA: Історія відправлених — вибір запису одразу підставляє
+                         текст обох платформ у поля нижче з розміткою, як його
+                         було надіслано. Прихована, коли історія порожня або
+                         вимкнена в "⚙️ Налаштування"
+                     EN: Sent history — picking an entry immediately puts both
+                         platforms' text into the fields below with the markup
+                         as it was sent. Hidden when the history is empty or
+                         disabled in "⚙️ Settings" -->
+                <StackPanel x:Name="PanelRawHistory" Visibility="Collapsed">
+                    <TextBlock x:Name="TxtRawHistoryLabel" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="RawHistoryCombo" Style="{StaticResource ComboField}"
+                              ItemContainerStyle="{StaticResource ComboItemStyle}"
+                              SelectionChanged="RawHistoryCombo_SelectionChanged"/>
+                    <TextBlock x:Name="TxtRawHistoryHint" Style="{StaticResource FieldHint}"/>
+                </StackPanel>
+
                 <!-- UA: Опціональна дата/час трансляції (у зоні з "⚙️ Налаштування")
                          — спільна для обох платформ, лише генерує позначки
                          часу нижче. Нічого нікуди автоматично не підставляється
@@ -572,8 +612,9 @@
                              вставляє пару тегів/символів на місці курсора
                          EN: A formatting toolbar — a button applies the markup
                              to the selected text, or, if nothing is selected,
-                             inserts the pair of tags/symbols at the caret -->
-                    <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
+                             inserts the pair of tags/symbols at the caret;
+                             the row wraps when the window is narrow -->
+                    <WrapPanel Margin="0,2,0,2">
                         <Button Content="B" Tag="b" Style="{StaticResource FormatToolButton}"
                                 Click="FormatTelegram_Click" x:Name="BtnFmtTgBold"/>
                         <Button Content="I" Tag="i" Style="{StaticResource FormatToolButton}"
@@ -588,7 +629,15 @@
                                 Click="FormatTelegram_Click" x:Name="BtnFmtTgSpoiler"/>
                         <Button Content="🔗" Tag="link" Style="{StaticResource FormatToolButton}"
                                 Click="FormatTelegram_Click" x:Name="BtnFmtTgLink"/>
-                    </StackPanel>
+                        <Button Content="❝" Tag="quote" Style="{StaticResource FormatToolButton}"
+                                Click="FormatTelegram_Click" x:Name="BtnFmtTgQuote"/>
+                        <Button Content="❝+" Tag="quote_exp" Style="{StaticResource FormatToolButton}"
+                                Click="FormatTelegram_Click" x:Name="BtnFmtTgQuoteExp"/>
+                        <Button Content="{}{ }" Tag="pre" Style="{StaticResource FormatToolButton}"
+                                Click="FormatTelegram_Click" x:Name="BtnFmtTgPre"/>
+                        <Button Content="⇄ Discord" Style="{StaticResource TransferToolButton}"
+                                Click="BtnTransferToDiscord_Click" x:Name="BtnTransferToDiscord"/>
+                    </WrapPanel>
 
                     <TextBox x:Name="RawTelegramInput" Style="{StaticResource InputField}"
                              Height="140" TextWrapping="Wrap" AcceptsReturn="True"
@@ -604,7 +653,11 @@
                              both on text changes and on gallery changes -->
                     <TextBlock x:Name="TxtTelegramCharCount" Style="{StaticResource FieldHint}"
                                HorizontalAlignment="Right" Margin="0,2,0,0"/>
-                    <TextBlock x:Name="TxtRawTelegramHint" Style="{StaticResource FieldHint}"/>
+                    <!-- UA: Довідка з кодів розмітки — згорнута, розгортається кнопкою
+                         EN: The markup code reference — collapsed, expanded by the button -->
+                    <Button x:Name="BtnToggleTelegramHint" Style="{StaticResource HintToggleButton}"
+                            Click="ToggleMarkupHint_Click"/>
+                    <TextBlock x:Name="TxtRawTelegramHint" Style="{StaticResource FieldHint}" Visibility="Collapsed"/>
 
                     <!-- UA: Згенерована позначка часу для Telegram — з'являється
                              лише коли дата/час коректні. Читається, копіюється
@@ -633,7 +686,7 @@
                 <StackPanel x:Name="PanelRawDiscord">
                     <TextBlock x:Name="TxtRawDiscordLabel" Style="{StaticResource FieldLabel}"/>
 
-                    <StackPanel Orientation="Horizontal" Margin="0,2,0,6">
+                    <WrapPanel Margin="0,2,0,2">
                         <Button Content="B" Tag="b" Style="{StaticResource FormatToolButton}"
                                 Click="FormatDiscord_Click" x:Name="BtnFmtDcBold"/>
                         <Button Content="I" Tag="i" Style="{StaticResource FormatToolButton}"
@@ -648,7 +701,25 @@
                                 Click="FormatDiscord_Click" x:Name="BtnFmtDcSpoiler"/>
                         <Button Content="🔗" Tag="link" Style="{StaticResource FormatToolButton}"
                                 Click="FormatDiscord_Click" x:Name="BtnFmtDcLink"/>
-                    </StackPanel>
+                        <Button Content="❝" Tag="quote" Style="{StaticResource FormatToolButton}"
+                                Click="FormatDiscord_Click" x:Name="BtnFmtDcQuote"/>
+                        <Button Content="&gt;&gt;&gt;" Tag="quote_multi" Style="{StaticResource FormatToolButton}"
+                                Click="FormatDiscord_Click" x:Name="BtnFmtDcQuoteMulti"/>
+                        <Button Content="{}{ }" Tag="pre" Style="{StaticResource FormatToolButton}"
+                                Click="FormatDiscord_Click" x:Name="BtnFmtDcPre"/>
+                        <Button Content="#" Tag="h1" Style="{StaticResource FormatToolButton}"
+                                Click="FormatDiscord_Click" x:Name="BtnFmtDcH1"/>
+                        <Button Content="##" Tag="h2" Style="{StaticResource FormatToolButton}"
+                                Click="FormatDiscord_Click" x:Name="BtnFmtDcH2"/>
+                        <Button Content="###" Tag="h3" Style="{StaticResource FormatToolButton}"
+                                Click="FormatDiscord_Click" x:Name="BtnFmtDcH3"/>
+                        <Button Content="-#" Tag="subtext" Style="{StaticResource FormatToolButton}"
+                                Click="FormatDiscord_Click" x:Name="BtnFmtDcSubtext"/>
+                        <Button Content="•" Tag="list" Style="{StaticResource FormatToolButton}"
+                                Click="FormatDiscord_Click" x:Name="BtnFmtDcList"/>
+                        <Button Content="⇄ Telegram" Style="{StaticResource TransferToolButton}"
+                                Click="BtnTransferToTelegram_Click" x:Name="BtnTransferToTelegram"/>
+                    </WrapPanel>
 
                     <TextBox x:Name="RawDiscordInput" Style="{StaticResource InputField}"
                              Height="140" TextWrapping="Wrap" AcceptsReturn="True"
@@ -663,7 +734,9 @@
                              consistency -->
                     <TextBlock x:Name="TxtDiscordCharCount" Style="{StaticResource FieldHint}"
                                HorizontalAlignment="Right" Margin="0,2,0,0"/>
-                    <TextBlock x:Name="TxtRawDiscordHint" Style="{StaticResource FieldHint}"/>
+                    <Button x:Name="BtnToggleDiscordHint" Style="{StaticResource HintToggleButton}"
+                            Click="ToggleMarkupHint_Click"/>
+                    <TextBlock x:Name="TxtRawDiscordHint" Style="{StaticResource FieldHint}" Visibility="Collapsed"/>
 
                     <!-- UA: Те саме для Discord — тег <t:...:F> (<t:...:R>),
                              який Discord сам рендерить у локальному часі читача
@@ -776,7 +849,7 @@
                     <Button x:Name="BtnAttachImages" Style="{StaticResource LangButton}"
                             HorizontalAlignment="Left" Margin="0,4,0,0" Click="BtnAttachImages_Click"/>
                     <TextBlock x:Name="TxtAttachSizeWarning" Style="{StaticResource FieldHint}"
-                               Foreground="#FFA500" Visibility="Collapsed" Margin="0,6,0,0"/>
+                               Foreground="{DynamicResource StatusOrange}" Visibility="Collapsed" Margin="0,6,0,0"/>
                 </StackPanel>
 
                 <TextBlock x:Name="TxtRawEmpty" Style="{StaticResource FieldHint}" Visibility="Collapsed"/>
@@ -796,8 +869,10 @@
                      window does NOT auto-close — the person sees exactly
                      what failed and can retry -->
             <StackPanel x:Name="PanelSendStatus" Visibility="Collapsed" Margin="0,16,0,0">
-                <TextBlock x:Name="TxtSendStatusTelegram" Style="{StaticResource FieldHint}" FontSize="14"/>
-                <TextBlock x:Name="TxtSendStatusDiscord" Style="{StaticResource FieldHint}" FontSize="14"/>
+                <TextBlock x:Name="TxtSendStatusTelegram" Style="{StaticResource FieldHint}" FontSize="14"
+                           FontWeight="{DynamicResource StatusFontWeight}"/>
+                <TextBlock x:Name="TxtSendStatusDiscord" Style="{StaticResource FieldHint}" FontSize="14"
+                           FontWeight="{DynamicResource StatusFontWeight}"/>
                 <TextBlock x:Name="TxtSendStatusSource" Style="{StaticResource FieldHint}" FontSize="13"
                            Visibility="Collapsed"/>
             </StackPanel>
@@ -819,19 +894,19 @@
                      picked value goes into -->
             <Popup x:Name="DatePickerPopup" Placement="Bottom" AllowsTransparency="True"
                    StaysOpen="False" PopupAnimation="Slide">
-                <Border Background="#1A1425" BorderBrush="#8A46C1" BorderThickness="1" Padding="4">
+                <Border Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource Accent}" BorderThickness="1" Padding="4">
                     <Calendar x:Name="DatePickerCalendar" Style="{StaticResource DarkCalendar}"
                               SelectedDatesChanged="DatePickerCalendar_SelectedDatesChanged">
                         <!-- UA: Неявні (без x:Key) стилі для Button/TextBlock — застосовуються
                              лише в межах цього Calendar (шапка місяць/рік, стрілки навігації),
                              а не по всьому вікну. Значення кольору беруться зі спільного
-                             DarkCalendar.xaml, щоб не дублювати хардкод. Причина, чому це не
+                             DarkCalendar.xaml (ресурси теми), щоб не дублювати їх. Причина, чому це не
                              задано просто в стилі DarkCalendar — Setter Property="Resources" у
                              Style неможливий (Resources — не DependencyProperty).
                              EN: Implicit (no x:Key) Button/TextBlock styles — apply only within
                              this Calendar (month/year header, navigation arrows), not window-wide.
-                             Color values come from the shared DarkCalendar.xaml to avoid
-                             duplicating the hardcoded hex. Reason this isn't set on the DarkCalendar
+                             Color values come from the shared DarkCalendar.xaml (theme
+                             resources), so they aren't duplicated. Reason this isn't set on the DarkCalendar
                              style itself — Setter Property="Resources" is impossible in a Style
                              (Resources isn't a DependencyProperty). -->
                         <Calendar.Resources>
@@ -844,10 +919,10 @@
 
             <Popup x:Name="TimePickerPopup" Placement="Bottom" AllowsTransparency="True"
                    StaysOpen="False" PopupAnimation="Slide">
-                <Border Background="#1A1425" BorderBrush="#8A46C1" BorderThickness="1" Padding="10">
+                <Border Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource Accent}" BorderThickness="1" Padding="10">
                     <StackPanel Orientation="Horizontal">
                         <ComboBox x:Name="HourCombo" Style="{StaticResource ComboField}" Width="70"/>
-                        <TextBlock Text=":" Foreground="#E8E0F0" FontSize="20" FontWeight="Bold"
+                        <TextBlock Text=":" Foreground="{DynamicResource TextPrim}" FontSize="20" FontWeight="Bold"
                                    VerticalAlignment="Center" Margin="8,0"/>
                         <ComboBox x:Name="MinuteCombo" Style="{StaticResource ComboField}" Width="70"/>
                         <Button x:Name="BtnApplyTime" Content="✓" Style="{StaticResource IconButton}"

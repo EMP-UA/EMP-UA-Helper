@@ -32,7 +32,7 @@ namespace EMP.UAHelper.Core.Services
         public async Task LogWarningAsync(string message)
             => await WriteAsync("WARN", message);
 
-        // UA: Записати помилку з деталями виключення
+        // UA: Записати помилку з деталями винятку
         // EN: Write error with exception details
         public async Task LogErrorAsync(string message, Exception? ex = null)
         {

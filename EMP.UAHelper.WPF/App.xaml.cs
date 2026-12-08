@@ -46,6 +46,10 @@ namespace EMP.UAHelper.WPF
             var configService = new ConfigurationService();
             var settings = configService.Settings;
 
+            // UA: Збережена тема застосовується до відкриття вікон
+            // EN: The saved theme is applied before any window opens
+            ThemeService.Apply(settings.Theme);
+
             // UA: Відновлення збереженої мови інтерфейсу
             // EN: Restore saved UI language
             if (settings.UiLanguage?.ToLower() == "en")

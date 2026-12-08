@@ -443,6 +443,11 @@ FodyWeavers.xsd
 #     not-yet-announced scheduled streams)
 **/content-cache.json
 
+# UA: Історія надісланих повідомлень — не комітити (тексти повідомлень)
+# EN: Sent message history — do not commit (message texts)
+**/history.json
+**/history.json.tmp
+
 # UA: Логи програми — не комітити
 # EN: Application logs — do not commit
 **/logs/

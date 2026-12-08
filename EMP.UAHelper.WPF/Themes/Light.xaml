@@ -1,0 +1,88 @@
+﻿<!-- =============================================================================
+     EMP UA Helper — Themes/Light.xaml
+     Автор / Author: EMP_UA (https://github.com/EMP-UA/EMP-UA-Helper)
+     Підтримати / Donate: https://ko-fi.com/emp_ua
+     Ліцензія / License: GPL-3.0
+     =============================================================================
+     UA: Світла тема. Ключі й ролі — як у Dark.xaml; база — спільна світла
+     палітра інструментів EMP_UA, акцент — у відтінку фірмового #8A46C1.
+     Текст і статуси мають контраст не менше 4.5:1 (WCAG AA) на BgBase та
+     InputBg; основна кнопка темніша за акцент, щоб білий текст на ній
+     лишався чітким (8.3:1).
+     EN: Light theme. Keys and roles match Dark.xaml; the base is the shared
+     light palette of the EMP_UA tools, the accent follows the brand #8A46C1
+     hue. Text and statuses keep at least 4.5:1 contrast (WCAG AA) on BgBase
+     and InputBg; the primary button is darker than the accent so white text
+     on it stays crisp (8.3:1).
+     ============================================================================= -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- UA: Фон вікна / EN: Window background -->
+    <SolidColorBrush x:Key="BgBase" Color="#F8F5FF"/>
+    <!-- UA: Поля вводу, ComboBox, календар, спливні списки / EN: Input fields, ComboBox, calendar, drop-down popups -->
+    <SolidColorBrush x:Key="InputBg" Color="#FFFFFF"/>
+    <!-- UA: Другорядні кнопки, вкладки, панелі / EN: Secondary buttons, tabs, panels -->
+    <SolidColorBrush x:Key="BgCard" Color="#EDE5FF"/>
+    <!-- UA: Наведення й вибір на другорядних елементах / EN: Hover and selection on secondary elements -->
+    <SolidColorBrush x:Key="BgCardHov" Color="#E0D4FF"/>
+    <!-- UA: Роздільники й рамки панелей / EN: Separators and panel borders -->
+    <SolidColorBrush x:Key="BdNorm" Color="#C8AAFF"/>
+    <!-- UA: Рамки полів вводу / EN: Input field borders -->
+    <SolidColorBrush x:Key="InputBd" Color="#B090E8"/>
+    <!-- UA: Основний текст / EN: Primary text -->
+    <SolidColorBrush x:Key="TextPrim" Color="#1A0A3D"/>
+    <!-- UA: Підказки й лічильники / EN: Hints and counters -->
+    <SolidColorBrush x:Key="TextSec" Color="#4A3070"/>
+    <!-- UA: Текст статусу завантаження / EN: Loading status text -->
+    <SolidColorBrush x:Key="TextMuted" Color="#4A3070"/>
+    <!-- UA: Комбінації клавіш у меню / EN: Menu key gestures -->
+    <SolidColorBrush x:Key="TextDim" Color="#6B5090"/>
+    <!-- UA: Вимкнені пункти, лічильник шаблону / EN: Disabled items, template counter -->
+    <SolidColorBrush x:Key="TextDisabled" Color="#7A6A95"/>
+    <!-- UA: Дні іншого місяця в календарі / EN: Other-month calendar days -->
+    <SolidColorBrush x:Key="TextFaint" Color="#A098B0"/>
+    <!-- UA: Виділення тексту, мітки груп, рамки акцентних елементів / EN: Text selection, group labels, accent element borders -->
+    <SolidColorBrush x:Key="Accent" Color="#8A46C1"/>
+    <!-- UA: Основна кнопка, активний перемикач, обраний пункт / EN: Primary button, active toggle, selected item -->
+    <SolidColorBrush x:Key="AccentBtn" Color="#6A2FA0"/>
+    <!-- UA: Приглушена кнопка з білим текстом / EN: Muted button with white text -->
+    <SolidColorBrush x:Key="AccentBtnMuted" Color="#6B5090"/>
+    <!-- UA: Наведення на основну кнопку / EN: Primary button hover -->
+    <SolidColorBrush x:Key="AccentHov" Color="#8A46C1"/>
+    <!-- UA: Заголовки, розділи, текст другорядних кнопок / EN: Headings, sections, secondary button text -->
+    <SolidColorBrush x:Key="AccentText" Color="#6A2FA0"/>
+    <!-- UA: Текст на акцентному фоні / EN: Text on the accent background -->
+    <SolidColorBrush x:Key="TextOnAccent" Color="#FFFFFF"/>
+    <!-- UA: Текст активної кнопки мови (на AccentBtn) / EN: Active language button text (on AccentBtn) -->
+    <SolidColorBrush x:Key="TextOnActive" Color="#FFFFFF"/>
+    <!-- UA: Успіх / EN: Success -->
+    <SolidColorBrush x:Key="StatusGreen" Color="#15803D"/>
+    <!-- UA: Помилка, перевищення ліміту / EN: Error, limit exceeded -->
+    <SolidColorBrush x:Key="StatusRed" Color="#C0392B"/>
+    <!-- UA: Опис помилки / EN: Error details -->
+    <SolidColorBrush x:Key="StatusRedSoft" Color="#A33025"/>
+    <!-- UA: Попередження / EN: Warning -->
+    <SolidColorBrush x:Key="StatusAmber" Color="#8F6000"/>
+    <!-- UA: Попередження щодо файлів / EN: File warning -->
+    <SolidColorBrush x:Key="StatusOrange" Color="#A65200"/>
+    <!-- UA: Банер: дані з кешу / EN: Banner: cached data -->
+    <SolidColorBrush x:Key="BannerWarnFg" Color="#7A5300"/>
+    <SolidColorBrush x:Key="BannerWarnBd" Color="#E6C878"/>
+    <SolidColorBrush x:Key="BannerWarnBg" Color="#FFF6DC"/>
+    <!-- UA: Банер: помилка / EN: Banner: error -->
+    <SolidColorBrush x:Key="BannerErrFg" Color="#9B1C1C"/>
+    <SolidColorBrush x:Key="BannerErrBd" Color="#EBA8A8"/>
+    <SolidColorBrush x:Key="BannerErrBg" Color="#FDECEC"/>
+    <!-- UA: Банер: успіх / EN: Banner: success -->
+    <SolidColorBrush x:Key="BannerOkFg" Color="#1E6B34"/>
+    <SolidColorBrush x:Key="BannerOkBd" Color="#A6D8B4"/>
+    <SolidColorBrush x:Key="BannerOkBg" Color="#E8F7EC"/>
+
+
+    <!-- UA: Товщина рядків статусу підключення й відправки: напівжирна, бо
+         кольоровий текст на світлому фоні тонким шрифтом читається гірше
+         EN: Weight of the connection and send status lines: semi-bold, because
+         colored text on a light background reads worse in a thin font -->
+    <FontWeight x:Key="StatusFontWeight">SemiBold</FontWeight>
+</ResourceDictionary>

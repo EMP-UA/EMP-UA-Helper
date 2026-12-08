@@ -8,43 +8,43 @@
         Height="820" Width="1100"
         MinHeight="650" MinWidth="800"
         WindowStartupLocation="CenterScreen"
-        Background="#0D0A14">
+        Background="{DynamicResource BgBase}">
 
     <Window.Resources>
         <Style TargetType="TabItem">
-            <Setter Property="Background" Value="#1A1425"/>
-            <Setter Property="Foreground" Value="#B8A8D0"/>
-            <Setter Property="BorderBrush" Value="#3D2B5E"/>
+            <Setter Property="Background" Value="{DynamicResource BgCard}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSec}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BdNorm}"/>
             <Setter Property="Padding" Value="14,7"/>
             <Setter Property="FontSize" Value="14"/>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#3D2B5E"/>
-                    <Setter Property="Foreground" Value="#C989F3"/>
+                    <Setter Property="Background" Value="{DynamicResource BgCardHov}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
                 </Trigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Foreground" Value="#C989F3"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="SectionHeader" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#C989F3"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Margin" Value="0,18,0,6"/>
         </Style>
 
         <Style x:Key="SubLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#B8A8D0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSec}"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Margin" Value="0,8,0,3"/>
         </Style>
 
         <Style x:Key="TemplateBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#1A1425"/>
-            <Setter Property="Foreground" Value="#E8E0F0"/>
-            <Setter Property="BorderBrush" Value="#3D2B5E"/>
+            <Setter Property="Background" Value="{DynamicResource InputBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrim}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBd}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="8"/>
             <Setter Property="FontFamily" Value="Consolas"/>
@@ -52,7 +52,7 @@
             <Setter Property="AcceptsReturn" Value="True"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
-            <Setter Property="SelectionBrush" Value="#8A46C1"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
         </Style>
 
         <Style x:Key="TitleBox" TargetType="TextBox"
@@ -66,23 +66,23 @@
         </Style>
 
         <Style x:Key="EmpButton" TargetType="Button">
-            <Setter Property="Background" Value="#8A46C1"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBtn}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="20,10"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#C989F3"/>
+                    <Setter Property="Background" Value="{DynamicResource AccentHov}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="LangButton" TargetType="Button">
-            <Setter Property="Background" Value="#1A1425"/>
-            <Setter Property="Foreground" Value="#C989F3"/>
-            <Setter Property="BorderBrush" Value="#8A46C1"/>
+            <Setter Property="Background" Value="{DynamicResource BgCard}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="12,5"/>
             <Setter Property="FontSize" Value="13"/>
@@ -90,13 +90,13 @@
             <Setter Property="Cursor" Value="Hand"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#3D2B5E"/>
+                    <Setter Property="Background" Value="{DynamicResource BgCardHov}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="HintText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#B8A8D0"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSec}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Margin" Value="0,4,0,8"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
@@ -107,7 +107,7 @@
              EN: Character counter under a template field — code-behind
                  (SetCharCount) changes the color, this is just the base look -->
         <Style x:Key="CounterText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#6A5A80"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextDisabled}"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="Margin" Value="0,2,0,0"/>
@@ -131,7 +131,7 @@
 
             <StackPanel Grid.Column="0">
                 <TextBlock x:Name="TxtHeader"
-                           Foreground="#C989F3" FontSize="20" FontWeight="Bold"/>
+                           Foreground="{DynamicResource AccentText}" FontSize="20" FontWeight="Bold"/>
                 <TextBlock x:Name="TxtHint"
                            Style="{StaticResource HintText}"
                            Margin="0,6,0,0"/>
@@ -152,9 +152,9 @@
         <!-- UA: Вкладки платформ / EN: Platform tabs -->
         <TabControl x:Name="TabMain"
                     Grid.Row="1"
-                    Background="#0D0A14"
-                    BorderBrush="#3D2B5E"
-                    Foreground="#E8E0F0">
+                    Background="{DynamicResource BgBase}"
+                    BorderBrush="{DynamicResource BdNorm}"
+                    Foreground="{DynamicResource TextPrim}">
 
             <!-- UA: Вкладка Telegram / EN: Telegram tab -->
             <TabItem x:Name="TabTelegram">
@@ -268,7 +268,7 @@
                     HorizontalAlignment="Right" Margin="0,14,0,0">
             <Button x:Name="BtnReset"
                     Style="{StaticResource EmpButton}"
-                    Background="#3D2B5E" Margin="0,0,8,0"
+                    Background="{DynamicResource AccentBtnMuted}" Margin="0,0,8,0"
                     Click="BtnReset_Click"/>
             <Button x:Name="BtnSave"
                     Style="{StaticResource EmpButton}"

@@ -31,8 +31,6 @@ using System.Windows.Media.Imaging;
 //     already used in SettingsWindow.xaml.cs/FirstRunWindow.xaml.cs.
 using TextBox = System.Windows.Controls.TextBox;
 using Button = System.Windows.Controls.Button;
-using Color = System.Windows.Media.Color;
-using ColorConverter = System.Windows.Media.ColorConverter;
 // UA: Той самий конфлікт WPF/WinForms, що описаний вище — OpenFileDialog
 //     також існує в обох просторах імен (System.Windows.Forms і
 //     Microsoft.Win32). Використовується WPF-варіант.
@@ -104,6 +102,14 @@ namespace EMP.UAHelper.WPF
         //     platforms that already confirmed success last time shouldn't
         //     silently receive the message a second time. null = no attempt
         //     has been made yet in this window.
+        // UA: Історія відправлених повідомлень ручного режиму; пункт 0 списку —
+        //     заглушка "вибрати запис", тож запис i лежить у _historyEntries[i - 1]
+        // EN: Manual-mode sent message history; list item 0 is the "pick an
+        //     entry" placeholder, so entry i lives in _historyEntries[i - 1]
+        private readonly MessageHistoryService _history = new();
+        private List<MessageHistoryEntry> _historyEntries = new();
+        private bool _historyListUpdating;
+
         private SendResult? _lastSendResult;
         private string? _lastSendSignature;
 
@@ -178,6 +184,15 @@ namespace EMP.UAHelper.WPF
             PanelRawDiscord.Visibility = _settings.UseDiscord ? Visibility.Visible : Visibility.Collapsed;
             TxtRawEmpty.Visibility = (!_settings.UseTelegram && !_settings.UseDiscord)
                 ? Visibility.Visible : Visibility.Collapsed;
+
+            // UA: Перенесення тексту між полями має сенс лише тоді, коли
+            //     увімкнені обидві платформи
+            // EN: Transferring text between the fields only makes sense when
+            //     both platforms are enabled
+            var transferVisibility = _settings.UseTelegram && _settings.UseDiscord
+                ? Visibility.Visible : Visibility.Collapsed;
+            BtnTransferToDiscord.Visibility = transferVisibility;
+            BtnTransferToTelegram.Visibility = transferVisibility;
 
             TypeCombo.SelectedIndex = 0;
 
@@ -277,6 +292,7 @@ namespace EMP.UAHelper.WPF
             TxtRawTelegramHint.Text = _loc.Get("send.raw.telegram_hint");
             TxtRawDiscordLabel.Text = _loc.Get("send.raw.discord_label");
             TxtRawDiscordHint.Text = _loc.Get("send.raw.discord_hint");
+            UpdateMarkupHintToggles();
             TxtRawEmpty.Text = _loc.Get("send.raw.empty_platforms");
 
             // UA: Підказки кнопок форматування — та сама пара ключів для
@@ -294,6 +310,21 @@ namespace EMP.UAHelper.WPF
             BtnFmtTgCode.ToolTip = BtnFmtDcCode.ToolTip = _loc.Get("send.raw.format.code");
             BtnFmtTgSpoiler.ToolTip = BtnFmtDcSpoiler.ToolTip = _loc.Get("send.raw.format.spoiler");
             BtnFmtTgLink.ToolTip = BtnFmtDcLink.ToolTip = _loc.Get("send.raw.format.link");
+            BtnFmtTgQuote.ToolTip = BtnFmtDcQuote.ToolTip = _loc.Get("send.raw.format.quote");
+            BtnFmtTgQuoteExp.ToolTip = _loc.Get("send.raw.format.quote_expandable");
+            BtnFmtDcQuoteMulti.ToolTip = _loc.Get("send.raw.format.quote_multi");
+            BtnFmtTgPre.ToolTip = BtnFmtDcPre.ToolTip = _loc.Get("send.raw.format.codeblock");
+            BtnFmtDcH1.ToolTip = _loc.Get("send.raw.format.heading1");
+            BtnFmtDcH2.ToolTip = _loc.Get("send.raw.format.heading2");
+            BtnFmtDcH3.ToolTip = _loc.Get("send.raw.format.heading3");
+            BtnFmtDcSubtext.ToolTip = _loc.Get("send.raw.format.subtext");
+            BtnFmtDcList.ToolTip = _loc.Get("send.raw.format.list");
+            BtnTransferToDiscord.ToolTip = _loc.Get("send.raw.convert.to_discord");
+            BtnTransferToTelegram.ToolTip = _loc.Get("send.raw.convert.to_telegram");
+
+            TxtRawHistoryLabel.Text = _loc.Get("send.raw.history.label");
+            TxtRawHistoryHint.Text = _loc.Get("send.raw.history.hint");
+            BuildHistoryList();
 
             TxtRawDateLabel.Text = _loc.Get("send.raw.scheduled.date_label");
             TxtRawTimeLabel.Text = string.Format(_loc.Get("send.raw.scheduled.time_label"), ZoneLabel());
@@ -346,10 +377,8 @@ namespace EMP.UAHelper.WPF
 
             UpdateDateTimeLabels();
 
-            var active = new SolidColorBrush(Color.FromRgb(0x8A, 0x46, 0xC1));
-            var inactive = new SolidColorBrush(Color.FromRgb(0x1A, 0x14, 0x25));
-            BtnUA.Background = _loc.Language == UiLanguage.UA ? active : inactive;
-            BtnEN.Background = _loc.Language == UiLanguage.EN ? active : inactive;
+            ThemeService.MarkLanguageButton(BtnUA, _loc.Language == UiLanguage.UA);
+            ThemeService.MarkLanguageButton(BtnEN, _loc.Language == UiLanguage.EN);
 
             if (_isReady) UpdatePreview();
         }
@@ -581,6 +610,130 @@ namespace EMP.UAHelper.WPF
             PanelRoleQuickPick.Visibility = (tag == "role" && _roles.Count > 0)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+        }
+
+        // =====================================================================
+        // UA: Історія відправлених повідомлень ручного режиму. Пункт списку —
+        //     час відправки (зона з "⚙️ Налаштування"), платформи, кількість
+        //     зображень і перший рядок тексту без тегів. Показуються лише
+        //     записи з текстом для хоча б однієї увімкненої платформи.
+        // EN: Manual-mode sent message history. A list item is the send time
+        //     (in the zone from "⚙️ Settings"), the platforms, the image count
+        //     and the first line of the text without tags. Only entries with
+        //     text for at least one enabled platform are shown.
+        // =====================================================================
+        private const int HistoryPreviewLength = 60;
+
+        private static readonly Regex HistoryTagPattern = new("<[^>]+>", RegexOptions.Compiled);
+
+        private void BuildHistoryList()
+        {
+            _historyEntries = _history.GetAll(_settings.MessageHistoryLimit)
+                .Where(e => (_settings.UseTelegram && e.TelegramText != null) ||
+                            (_settings.UseDiscord && e.DiscordText != null))
+                .ToList();
+
+            var items = new List<string> { _loc.Get("send.raw.history.pick") };
+            items.AddRange(_historyEntries.Select(HistoryItemLabel));
+
+            _historyListUpdating = true;
+            RawHistoryCombo.ItemsSource = items;
+            RawHistoryCombo.SelectedIndex = 0;
+            _historyListUpdating = false;
+
+            PanelRawHistory.Visibility = _historyEntries.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private string HistoryItemLabel(MessageHistoryEntry entry)
+        {
+            var (date, time) = FormatLocalTime(entry.SentAt);
+
+            var platforms = new List<string>();
+            if (entry.TelegramText != null)
+                platforms.Add(entry.TelegramSent ? "TG" : $"TG ({_loc.Get("send.raw.history.not_confirmed")})");
+            if (entry.DiscordText != null)
+                platforms.Add(entry.DiscordSent ? "DC" : $"DC ({_loc.Get("send.raw.history.not_confirmed")})");
+
+            var attachments = entry.Attachments > 0 ? $" 📎{entry.Attachments}" : string.Empty;
+
+            return $"{date} {time} · {string.Join(" + ", platforms)}{attachments} · {HistoryPreview(entry)}";
+        }
+
+        // UA: Перший непорожній рядок тексту: для Telegram — без HTML-тегів і з
+        //     розкодованими &lt; &gt; &amp;, для Discord — як є
+        // EN: The first non-empty line of the text: for Telegram without HTML
+        //     tags and with &lt; &gt; &amp; decoded, for Discord as is
+        private static string HistoryPreview(MessageHistoryEntry entry)
+        {
+            var text = entry.TelegramText != null
+                ? System.Net.WebUtility.HtmlDecode(HistoryTagPattern.Replace(entry.TelegramText, string.Empty))
+                : entry.DiscordText ?? string.Empty;
+
+            var line = text.Split('\n')
+                .Select(l => l.Trim())
+                .FirstOrDefault(l => l.Length > 0) ?? string.Empty;
+
+            return line.Length > HistoryPreviewLength ? line[..HistoryPreviewLength] + "…" : line;
+        }
+
+        private void RawHistoryCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_historyListUpdating) return;
+
+            var i = RawHistoryCombo.SelectedIndex;
+            if (i <= 0 || i - 1 >= _historyEntries.Count) return;
+
+            ApplyHistoryEntry(_historyEntries[i - 1]);
+
+            // UA: Список повертається на заглушку, щоб той самий запис можна
+            //     було вибрати ще раз
+            // EN: The list returns to the placeholder so the same entry can be
+            //     picked again
+            Dispatcher.InvokeAsync(() =>
+            {
+                _historyListUpdating = true;
+                RawHistoryCombo.SelectedIndex = 0;
+                _historyListUpdating = false;
+            });
+        }
+
+        // UA: Підставляє текст запису в поля увімкнених платформ; платформа без
+        //     тексту в записі отримує порожнє поле. Якщо в полях уже є інший
+        //     текст — спершу запитується підтвердження заміни.
+        // EN: Puts the entry's text into the fields of enabled platforms; a
+        //     platform without text in the entry gets an empty field. If the
+        //     fields already hold different text, replacement is confirmed first.
+        private void ApplyHistoryEntry(MessageHistoryEntry entry)
+        {
+            var telegram = _settings.UseTelegram ? entry.TelegramText ?? string.Empty : RawTelegramInput.Text;
+            var discord = _settings.UseDiscord ? entry.DiscordText ?? string.Empty : RawDiscordInput.Text;
+
+            static bool Replaces(TextBox box, string value)
+                => box.Text.Trim().Length > 0 && box.Text.Trim() != value;
+
+            if ((Replaces(RawTelegramInput, telegram) || Replaces(RawDiscordInput, discord)) &&
+                System.Windows.MessageBox.Show(
+                    _loc.Get("send.raw.history.replace_confirm"), _loc.Get("app.name"),
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+
+            RawTelegramInput.Text = telegram;
+            RawDiscordInput.Text = discord;
+        }
+
+        // UA: Запис у історію після реальної (не тестової) відправки, якщо хоча
+        //     б одна платформа підтвердила доставку. Текст — рівно той, що
+        //     отримав API; платформа без тексту передається як null.
+        // EN: Records a real (non-test) send in the history if at least one
+        //     platform confirmed delivery. The text is exactly what the API
+        //     received; a platform without text is passed as null.
+        private void RecordHistory(string? telegramText, bool telegramSent, string? discordText, bool discordSent)
+        {
+            if (!telegramSent && !discordSent) return;
+
+            if (_history.Add(telegramText, telegramSent, discordText, discordSent,
+                    _attachedImagePaths.Count, _settings.MessageHistoryLimit))
+                BuildHistoryList();
         }
 
         private void RawRoleCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -880,12 +1033,12 @@ namespace EMP.UAHelper.WPF
                 {
                     Width = 72,
                     Height = 72,
-                    BorderBrush = Brush("#3D2B5E"),
                     BorderThickness = new Thickness(1),
                     ClipToBounds = true,
                     Cursor = System.Windows.Input.Cursors.Hand,
                     AllowDrop = true
                 };
+                border.SetResourceReference(Border.BorderBrushProperty, ThemeKeys.BdNorm);
 
                 try
                 {
@@ -918,14 +1071,15 @@ namespace EMP.UAHelper.WPF
                     //     показується позначка замість падіння вікна
                     // EN: The file was removed/corrupted between selection and
                     //     render — show a marker instead of crashing the window
-                    border.Child = new TextBlock
+                    var brokenMarker = new TextBlock
                     {
                         Text = "⚠",
                         FontSize = 24,
-                        Foreground = Brush("#FFA500"),
                         HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                         VerticalAlignment = VerticalAlignment.Center
                     };
+                    brokenMarker.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.StatusOrange);
+                    border.Child = brokenMarker;
                 }
 
                 if (TryGetFileSize(path) is long size && size > WarnFileSizeBytes)
@@ -1152,10 +1306,11 @@ namespace EMP.UAHelper.WPF
 
                 var zoomLabel = new TextBlock
                 {
-                    Text = "100%", Foreground = Brush("#E5DFF0"),
+                    Text = "100%",
                     VerticalAlignment = System.Windows.VerticalAlignment.Center,
                     Width = 44, TextAlignment = System.Windows.TextAlignment.Center
                 };
+                zoomLabel.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.TextPrim);
 
                 void ApplyZoom(double scale)
                 {
@@ -1219,9 +1374,9 @@ namespace EMP.UAHelper.WPF
                     Height = Math.Min(bitmap.PixelHeight + 90, workArea.Height * 0.92),
                     ResizeMode = ResizeMode.CanResize,
                     WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                    Owner = this,
-                    Background = Brush("#0D0A14")
+                    Owner = this
                 };
+                preview.SetResourceReference(BackgroundProperty, ThemeKeys.BgBase);
 
                 preview.PreviewKeyDown += (_, args) =>
                 {
@@ -1243,7 +1398,9 @@ namespace EMP.UAHelper.WPF
         // UA: Реальні ліміти символів для ручного режиму.
         //     Telegram: 4096 символів для звичайного тексту (sendMessage),
         //     але лише 1024 для підпису (sendPhoto/sendMediaGroup) — тому межа
-        //     залежить від того, чи є вкладення.
+        //     залежить від того, чи є вкладення. Telegram рахує текст після
+        //     розбору HTML (без тегів, сутності як один символ), тож і тут
+        //     довжина береться з MarkupConverter.TelegramTextLength.
         //     Discord: content завжди обмежений 2000 символами, незалежно від
         //     вкладень.
         //     Лічильник під полем показує ці цифри в реальному часі; окремо
@@ -1252,7 +1409,10 @@ namespace EMP.UAHelper.WPF
         // EN: Real character limits for manual mode.
         //     Telegram: 4096 characters for plain text (sendMessage), but
         //     only 1024 for a caption (sendPhoto/sendMediaGroup) — so the
-        //     limit depends on whether there's an attachment.
+        //     limit depends on whether there's an attachment. Telegram counts
+        //     the text after HTML parsing (no tags, an entity as one
+        //     character), so the length here comes from
+        //     MarkupConverter.TelegramTextLength as well.
         //     Discord: content is always capped at 2000 characters,
         //     regardless of attachments.
         //     The counter under each field shows these numbers live;
@@ -1280,7 +1440,8 @@ namespace EMP.UAHelper.WPF
             string telegramText, string discordText, bool hasImages, bool wantTelegram, bool wantDiscord)
         {
             var telegramLimit = hasImages ? TelegramCaptionLimit : TelegramTextLimit;
-            var telegramOver = wantTelegram && telegramText.Length > telegramLimit;
+            var telegramLength = MarkupConverter.TelegramTextLength(telegramText);
+            var telegramOver = wantTelegram && telegramLength > telegramLimit;
             var discordOver = wantDiscord && discordText.Length > DiscordContentLimit;
 
             if (!telegramOver && !discordOver)
@@ -1288,7 +1449,7 @@ namespace EMP.UAHelper.WPF
 
             var lines = new List<string>();
             if (telegramOver)
-                lines.Add(string.Format(_loc.Get("send.raw.limit.line"), "Telegram", telegramText.Length, telegramLimit));
+                lines.Add(string.Format(_loc.Get("send.raw.limit.line"), "Telegram", telegramLength, telegramLimit));
             if (discordOver)
                 lines.Add(string.Format(_loc.Get("send.raw.limit.line"), "Discord", discordText.Length, DiscordContentLimit));
             var body = string.Join("\n", lines);
@@ -1333,6 +1494,27 @@ namespace EMP.UAHelper.WPF
         //     the field keeps the raw tagged text, editable just like when
         //     typing by hand.
         // =====================================================================
+        // UA: Довідка з кодів розмітки під полем кожної платформи — згорнута
+        //     за замовчуванням (кнопки форматування над полем вставляють ті самі
+        //     коди), розгортається й згортається кнопкою
+        // EN: The markup code reference below each platform's field — collapsed
+        //     by default (the formatting buttons above the field insert the same
+        //     codes), expanded and collapsed by the button
+        private void ToggleMarkupHint_Click(object sender, RoutedEventArgs e)
+        {
+            var hint = ReferenceEquals(sender, BtnToggleTelegramHint) ? TxtRawTelegramHint : TxtRawDiscordHint;
+            hint.Visibility = hint.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+            UpdateMarkupHintToggles();
+        }
+
+        private void UpdateMarkupHintToggles()
+        {
+            BtnToggleTelegramHint.Content = _loc.Get(TxtRawTelegramHint.Visibility == Visibility.Visible
+                ? "send.raw.markup_help.hide" : "send.raw.markup_help.show");
+            BtnToggleDiscordHint.Content = _loc.Get(TxtRawDiscordHint.Visibility == Visibility.Visible
+                ? "send.raw.markup_help.hide" : "send.raw.markup_help.show");
+        }
+
         private void FormatTelegram_Click(object sender, RoutedEventArgs e)
         {
             var (prefix, suffix) = TelegramFormatFor((sender as Button)?.Tag as string);
@@ -1341,7 +1523,24 @@ namespace EMP.UAHelper.WPF
 
         private void FormatDiscord_Click(object sender, RoutedEventArgs e)
         {
-            var (prefix, suffix) = DiscordFormatFor((sender as Button)?.Tag as string);
+            var tag = (sender as Button)?.Tag as string;
+
+            // UA: Конструкції, що діють лише на початку рядка (цитата, заголовок,
+            //     дрібний текст, список), додають маркер до кожного рядка
+            //     виділення; решта — обгортка пари символів
+            // EN: Constructs that only work at the start of a line (quote,
+            //     heading, subtext, list) add a marker to every selected line;
+            //     everything else wraps the selection in a symbol pair
+            var linePrefix = DiscordLinePrefixFor(tag);
+            if (linePrefix != null)
+            {
+                ApplyLinePrefix(RawDiscordInput, linePrefix,
+                    firstLineOnly: tag == "quote_multi",
+                    replaceHeading: tag is "h1" or "h2" or "h3" or "subtext");
+                return;
+            }
+
+            var (prefix, suffix) = DiscordFormatFor(tag);
             if (prefix.Length > 0) ApplyFormatting(RawDiscordInput, prefix, suffix);
         }
 
@@ -1353,6 +1552,9 @@ namespace EMP.UAHelper.WPF
             "s" => ("<s>", "</s>"),
             "code" => ("<code>", "</code>"),
             "spoiler" => ("<tg-spoiler>", "</tg-spoiler>"),
+            "quote" => ("<blockquote>", "</blockquote>"),
+            "quote_exp" => ("<blockquote expandable>", "</blockquote>"),
+            "pre" => ("<pre>", "</pre>"),
             // UA: URL — заготовка для ручного редагування, як і решта кнопок:
             //     жодного діалогу вводу, користувач сам дописує адресу замість
             //     буквального "URL" у вставленому тексті
@@ -1372,8 +1574,89 @@ namespace EMP.UAHelper.WPF
             "code" => ("`", "`"),
             "spoiler" => ("||", "||"),
             "link" => ("[", "](URL)"),
+            "pre" => ("```" + Environment.NewLine, Environment.NewLine + "```"),
             _ => (string.Empty, string.Empty)
         };
+
+        // UA: Маркери Discord, що працюють лише на початку рядка. ">>> "
+        //     цитує все до кінця повідомлення, тому ставиться один раз
+        // EN: Discord markers that only work at the start of a line. ">>> "
+        //     quotes everything up to the end of the message, so it is
+        //     inserted once
+        private static string? DiscordLinePrefixFor(string? tag) => tag switch
+        {
+            "quote" => "> ",
+            "quote_multi" => ">>> ",
+            "h1" => "# ",
+            "h2" => "## ",
+            "h3" => "### ",
+            "subtext" => "-# ",
+            "list" => "- ",
+            _ => null
+        };
+
+        private static readonly Regex DiscordLineMarker =
+            new(@"^(?:#{1,3} |-# )", RegexOptions.Compiled);
+
+        // UA: Додає маркер на початок кожного рядка, якого торкається
+        //     виділення (або рядка з курсором). Якщо всі ці рядки вже мають
+        //     цей маркер, він знімається. Заголовки й дрібний текст
+        //     замінюють один одного замість накопичення маркерів
+        // EN: Adds the marker at the start of every line touched by the
+        //     selection (or the caret's line). If all those lines already
+        //     carry the marker, it is removed. Headings and subtext replace
+        //     one another instead of stacking markers
+        private static void ApplyLinePrefix(TextBox target, string prefix, bool firstLineOnly, bool replaceHeading)
+        {
+            var text = target.Text;
+            var selStart = target.SelectionStart;
+            var selLength = target.SelectionLength;
+            var selEnd = selStart + selLength;
+
+            var regionStart = selStart == 0 ? 0 : text.LastIndexOf('\n', selStart - 1) + 1;
+            var anchor = selLength > 0 && text[selEnd - 1] == '\n' ? selEnd - 1 : selEnd;
+            var regionEnd = text.IndexOf('\n', anchor);
+            if (regionEnd < 0) regionEnd = text.Length;
+
+            var lines = text[regionStart..regionEnd].Split('\n');
+            var count = firstLineOnly ? 1 : lines.Length;
+            var firstLineLength = lines[0].Length;
+
+            var remove = true;
+            for (var i = 0; i < count; i++)
+            {
+                if (!lines[i].StartsWith(prefix, StringComparison.Ordinal)) { remove = false; break; }
+            }
+
+            for (var i = 0; i < count; i++)
+            {
+                if (remove)
+                {
+                    lines[i] = lines[i][prefix.Length..];
+                    continue;
+                }
+
+                if (replaceHeading) lines[i] = DiscordLineMarker.Replace(lines[i], string.Empty);
+                lines[i] = prefix + lines[i];
+            }
+
+            var joined = string.Join("\n", lines);
+            target.Text = text[..regionStart] + joined + text[regionEnd..];
+
+            if (selLength == 0)
+            {
+                var caret = Math.Max(regionStart, selStart + (lines[0].Length - firstLineLength));
+                target.SelectionStart = Math.Min(caret, target.Text.Length);
+                target.SelectionLength = 0;
+            }
+            else
+            {
+                target.SelectionStart = regionStart;
+                target.SelectionLength = joined.Length;
+            }
+
+            target.Focus();
+        }
 
         // UA: Текст змінюється напряму (а не через SelectedText), щоб точно
         //     контролювати, де опиниться курсор після зміни — WPF не
@@ -1411,6 +1694,57 @@ namespace EMP.UAHelper.WPF
             target.Focus();
         }
 
+        // =====================================================================
+        // UA: Перенесення тексту між платформами з перетворенням розмітки
+        //     (MarkupConverter у Core). Результат і попередження спершу
+        //     показуються в окремому вікні; поле іншої платформи змінюється
+        //     лише після підтвердження "Вставити"
+        // EN: Transferring text between platforms with markup conversion
+        //     (MarkupConverter in Core). The result and the warnings are shown
+        //     in a separate window first; the other platform's field changes
+        //     only after the "Insert" confirmation
+        // =====================================================================
+        private void BtnTransferToDiscord_Click(object sender, RoutedEventArgs e) =>
+            TransferMarkup(RawTelegramInput, RawDiscordInput, toDiscord: true);
+
+        private void BtnTransferToTelegram_Click(object sender, RoutedEventArgs e) =>
+            TransferMarkup(RawDiscordInput, RawTelegramInput, toDiscord: false);
+
+        private void TransferMarkup(TextBox source, TextBox target, bool toDiscord)
+        {
+            var sourceName = toDiscord ? "Telegram" : "Discord";
+            var targetName = toDiscord ? "Discord" : "Telegram";
+
+            var sourceText = FilterText(source.Text);
+            if (string.IsNullOrWhiteSpace(sourceText))
+            {
+                System.Windows.MessageBox.Show(
+                    string.Format(_loc.Get("send.raw.convert.source_empty"), sourceName),
+                    _loc.Get("app.name"), MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var options = new MarkupConversionOptions
+            {
+                TimeZone = AppTimeZone.Resolve(_settings.TimeZoneId),
+                Now = DateTimeOffset.UtcNow,
+                TelegramHasAttachments = _attachedImagePaths.Count > 0,
+                NewLine = Environment.NewLine
+            };
+
+            var result = toDiscord
+                ? MarkupConverter.TelegramToDiscord(sourceText, options)
+                : MarkupConverter.DiscordToTelegram(sourceText, options);
+
+            var dialog = new MarkupConvertWindow(this, _loc, result, sourceName, targetName,
+                targetHasText: !string.IsNullOrWhiteSpace(target.Text));
+            if (dialog.ShowDialog() != true) return;
+
+            target.Text = result.Text;
+            target.Focus();
+            target.CaretIndex = target.Text.Length;
+        }
+
         private void UpdateCharCounters()
         {
             // UA: Обробники підписуються ще під час InitializeComponent, коли
@@ -1422,7 +1756,7 @@ namespace EMP.UAHelper.WPF
             var hasImages = _attachedImagePaths.Count > 0;
             var telegramLimit = hasImages ? TelegramCaptionLimit : TelegramTextLimit;
 
-            SetCharCount(TxtTelegramCharCount, RawTelegramInput.Text.Length, telegramLimit);
+            SetCharCount(TxtTelegramCharCount, MarkupConverter.TelegramTextLength(RawTelegramInput.Text), telegramLimit);
             SetCharCount(TxtDiscordCharCount, RawDiscordInput.Text.Length, DiscordContentLimit);
         }
 
@@ -1435,9 +1769,8 @@ namespace EMP.UAHelper.WPF
         private static void SetCharCount(TextBlock target, int length, int limit)
         {
             target.Text = $"{length} / {limit}";
-            target.Foreground = length > limit
-                ? Brush("#E0605A")
-                : Brush("#B8A8D0");
+            target.SetResourceReference(TextBlock.ForegroundProperty,
+                length > limit ? ThemeKeys.StatusRed : ThemeKeys.TextSec);
         }
 
         // UA: Розмір файлу для м'якого попередження — файл міг зникнути з
@@ -1529,9 +1862,9 @@ namespace EMP.UAHelper.WPF
             ShowStatus(
                 icon: hasCache ? "⚠" : "⛔",
                 text: _loc.Get(hasCache ? "send.picker.offline" : "send.picker.error"),
-                foreground: hasCache ? "#F0C674" : "#F08A8A",
-                border: hasCache ? "#7A5F1F" : "#7A2F2F",
-                background: hasCache ? "#2A2213" : "#2A1414",
+                foregroundKey: hasCache ? ThemeKeys.BannerWarnFg : ThemeKeys.BannerErrFg,
+                borderKey: hasCache ? ThemeKeys.BannerWarnBd : ThemeKeys.BannerErrBd,
+                backgroundKey: hasCache ? ThemeKeys.BannerWarnBg : ThemeKeys.BannerErrBg,
                 allowRetry: true);
 
             if (hasCache) return;
@@ -1551,22 +1884,25 @@ namespace EMP.UAHelper.WPF
         private void ShowStatusLoading() => ShowStatus(
             icon: "⏳",
             text: _loc.Get("send.picker.loading"),
-            foreground: "#A89CB8",
-            border: "#3D2B5E",
-            background: "#1A1425",
+            foregroundKey: ThemeKeys.TextMuted,
+            borderKey: ThemeKeys.BdNorm,
+            backgroundKey: ThemeKeys.BgCard,
             allowRetry: false);
 
-        private void ShowStatus(string icon, string text, string foreground,
-                                string border, string background, bool allowRetry)
+        // UA: Кольори банера — ключі теми (ThemeKeys), а не значення: банер
+        //     перефарбовується разом із темою, навіть коли вже показаний
+        // EN: Banner colors are theme keys (ThemeKeys) rather than values: the
+        //     banner is repainted along with the theme even while it is shown
+        private void ShowStatus(string icon, string text, string foregroundKey,
+                                string borderKey, string backgroundKey, bool allowRetry)
         {
             TxtPickerStatusIcon.Text = icon;
             TxtPickerStatus.Text = text;
 
-            var fg = Brush(foreground);
-            TxtPickerStatusIcon.Foreground = fg;
-            TxtPickerStatus.Foreground = fg;
-            PanelPickerStatus.BorderBrush = Brush(border);
-            PanelPickerStatus.Background = Brush(background);
+            TxtPickerStatusIcon.SetResourceReference(TextBlock.ForegroundProperty, foregroundKey);
+            TxtPickerStatus.SetResourceReference(TextBlock.ForegroundProperty, foregroundKey);
+            PanelPickerStatus.SetResourceReference(Border.BorderBrushProperty, borderKey);
+            PanelPickerStatus.SetResourceReference(Border.BackgroundProperty, backgroundKey);
 
             var retryVisibility = allowRetry ? Visibility.Visible : Visibility.Collapsed;
             BtnRetryLoad.Visibility = retryVisibility;
@@ -1584,15 +1920,6 @@ namespace EMP.UAHelper.WPF
         }
 
         private void HideStatus() => PanelPickerStatus.Visibility = Visibility.Collapsed;
-
-        // UA: Хелпер, щоб не повторювати ColorConverter у кожному виклику
-        // EN: Helper so ColorConverter isn't repeated at every call site
-        //     (?? Colors.Transparent — щоб не отримати попередження про
-        //     розпакування можливого null; на практиці всі hex тут константні)
-        //     (?? Colors.Transparent — to avoid an unboxing-possible-null
-        //     warning; in practice every hex here is a constant)
-        private static SolidColorBrush Brush(string hex) =>
-            new((Color)(ColorConverter.ConvertFromString(hex) ?? Colors.Transparent));
 
         // UA: Нормалізація тексту для полів, що йдуть у фактичне повідомлення
         // EN: Text normalization for fields that become the actual message
@@ -1699,9 +2026,9 @@ namespace EMP.UAHelper.WPF
                         text: string.Format(
                             _loc.Get("send.picker.api_fallback.done"),
                             Core.Services.YouTubeService.ApiFallbackQuotaCost),
-                        foreground: "#8FD18F",
-                        border: "#2F5A2F",
-                        background: "#14220F",
+                        foregroundKey: ThemeKeys.BannerOkFg,
+                        borderKey: ThemeKeys.BannerOkBd,
+                        backgroundKey: ThemeKeys.BannerOkBg,
                         allowRetry: false);
                 }
 
@@ -2414,6 +2741,11 @@ namespace EMP.UAHelper.WPF
                 result = MergeSkippedPlatforms(signature, result);
                 _lastSendResult = result;
                 _lastSendSignature = signature;
+
+                if (!isTest)
+                    RecordHistory(wantTelegram ? telegramText : null, result.Telegram.Succeeded,
+                                  wantDiscord ? discordText : null, result.Discord.Succeeded);
+
                 ShowSendResult(result);
                 ShowResultDialogIfNeeded(result, isTest);
 
@@ -2665,8 +2997,8 @@ namespace EMP.UAHelper.WPF
 
             TxtSendStatusTelegram.Text = $"{TelegramLabel}: {_loc.Get("send.status.sending")}";
             TxtSendStatusDiscord.Text = $"{DiscordLabel}: {_loc.Get("send.status.sending")}";
-            TxtSendStatusTelegram.Foreground = Brush("#B8A8D0");
-            TxtSendStatusDiscord.Foreground = Brush("#B8A8D0");
+            TxtSendStatusTelegram.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.TextSec);
+            TxtSendStatusDiscord.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.TextSec);
         }
 
         private void SetStatusLine(TextBlock target, string platformLabel, PlatformSendResult r)
@@ -2674,19 +3006,19 @@ namespace EMP.UAHelper.WPF
             if (!r.Attempted)
             {
                 target.Text = $"{platformLabel}: {_loc.Get("send.status.skipped")}";
-                target.Foreground = Brush("#B8A8D0");
+                target.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.TextSec);
                 return;
             }
 
             if (r.Succeeded)
             {
                 target.Text = $"{platformLabel}: {_loc.Get("send.status.ok")}" + NoteSuffix(r, "\n   ");
-                target.Foreground = Brush("#55C57A");
+                target.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.StatusGreen);
             }
             else
             {
                 target.Text = $"{platformLabel}: {_loc.Get("send.status.failed")} — {r.Error?.Message}";
-                target.Foreground = Brush("#E0605A");
+                target.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.StatusRed);
             }
         }
 
@@ -2742,13 +3074,13 @@ namespace EMP.UAHelper.WPF
             if (_settings.UseTelegram)
             {
                 TxtConnTelegram.Text = $"{TelegramLabel}: {_loc.Get("send.conn.checking")}";
-                TxtConnTelegram.Foreground = Brush("#B8A8D0");
+                TxtConnTelegram.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.TextSec);
             }
 
             if (_settings.UseDiscord)
             {
                 TxtConnDiscord.Text = $"{DiscordLabel}: {_loc.Get("send.conn.checking")}";
-                TxtConnDiscord.Foreground = Brush("#B8A8D0");
+                TxtConnDiscord.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.TextSec);
             }
 
             BtnRecheckConnection.IsEnabled = false;
@@ -2778,19 +3110,19 @@ namespace EMP.UAHelper.WPF
             if (!r.Attempted)
             {
                 target.Text = $"{platformLabel}: {_loc.Get("send.status.skipped")}";
-                target.Foreground = Brush("#B8A8D0");
+                target.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.TextSec);
                 return;
             }
 
             if (r.Succeeded)
             {
                 target.Text = $"{platformLabel}: {_loc.Get("send.conn.ok")}";
-                target.Foreground = Brush("#55C57A");
+                target.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.StatusGreen);
             }
             else
             {
                 target.Text = $"{platformLabel}: {_loc.Get("send.conn.failed")} — {r.Error?.Message}";
-                target.Foreground = Brush("#E0605A");
+                target.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.StatusRed);
             }
         }
 

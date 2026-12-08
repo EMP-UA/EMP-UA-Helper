@@ -87,52 +87,33 @@ namespace EMP.UAHelper.Core.Services
                 .Replace(VarScheduled, scheduledDiscord);
         }
 
-        // UA: Форматує Unix-час у читабельний рядок для Telegram у заданій
-        //     зоні, з урахуванням її літнього/зимового зсуву (офсет у
-        //     дужках обчислюється динамічно, а не хардкодиться). Публічний
-        //     і статичний, бо використовується не лише всередині Apply, а й
-        //     напряму в UI повністю ручного режиму — там немає шаблону,
-        //     який міг би підставити {scheduled_telegram} сам. Саму зону
-        //     хардкодити тут не можна — це відповідальність AppTimeZone
-        // EN: Formats a Unix timestamp into a human-readable Telegram string
-        //     in the given zone, respecting its own daylight saving shift
-        //     (the offset in parentheses is computed dynamically, not
-        //     hardcoded). Public and static because it's used not only
-        //     inside Apply but also directly by the fully manual mode UI —
-        //     there's no template there to substitute {scheduled_telegram}
-        //     automatically. The zone itself must not be hardcoded here —
-        //     that's AppTimeZone's responsibility
+        // UA: Готовий до вставки Telegram-тег часу — той самий вигляд, що й
+        //     для Discord: повна дата (wDt) і відносний час (r). Telegram
+        //     показує обидва в локальному часі читача, а текст усередині
+        //     тегів лишається запасним для клієнтів без підтримки <tg-time>.
+        //     Публічний і статичний, бо використовується не лише всередині
+        //     Apply, а й напряму в UI повністю ручного режиму — там немає
+        //     шаблону, який міг би підставити {scheduled_telegram} сам.
+        //     Зону хардкодити тут не можна — це відповідальність AppTimeZone
+        // EN: A ready-to-paste Telegram time tag — the same layout as for
+        //     Discord: full date (wDt) and relative time (r). Telegram shows
+        //     both in the reader's local time, and the text inside the tags
+        //     stays as a fallback for clients without <tg-time> support.
+        //     Public and static because it's used not only inside Apply but
+        //     also directly by the fully manual mode UI — there's no template
+        //     there to substitute {scheduled_telegram} automatically.
+        //     The zone itself must not be hardcoded here — that's
+        //     AppTimeZone's responsibility
         public static string FormatScheduledTelegram(long unixSeconds, TimeZoneInfo timeZone)
         {
             var localTime = TimeZoneInfo.ConvertTime(
                 DateTimeOffset.FromUnixTimeSeconds(unixSeconds),
                 timeZone);
 
-            // UA: DateTimeOffset.Offset після ConvertTime уже враховує
-            //     літній/зимовий час цільової зони на цей конкретний момент —
-            //     тут нічого додатково визначати не треба
-            // EN: DateTimeOffset.Offset after ConvertTime already accounts
-            //     for the target zone's daylight saving at that specific
-            //     moment — nothing extra to determine here
-            var offset = localTime.Offset;
-            var offsetLabel = offset < TimeSpan.Zero
-                ? $"UTC-{-offset:hh\\:mm}"
-                : $"UTC+{offset:hh\\:mm}";
+            var fallback = localTime.ToString("d MMMM о HH:mm", new CultureInfo("uk-UA"));
 
-            // UA: Дата формується окремо від офсету, рядки склеюються напряму —
-            //     якщо передати offsetLabel (із двокрапкою всередині) як
-            //     частину рядка формату для ToString, ":" там сприймається
-            //     не як текст, а як роздільник часу з поточної культури, що
-            //     теоретично могло б дати інший символ у нетипових культурах
-            // EN: Build the date and the offset separately and concatenate
-            //     plain strings — passing offsetLabel (which contains a
-            //     colon) as part of the ToString format string would make
-            //     .NET treat ":" as the culture's time separator token
-            //     rather than literal text, which could in theory render
-            //     differently under an unusual culture
-            var datePart = localTime.ToString("d MMMM о HH:mm",
-                new CultureInfo("uk-UA"));
-            return $"{datePart} ({offsetLabel})";
+            return $"<tg-time unix=\"{unixSeconds}\" format=\"wDt\">{fallback}</tg-time> " +
+                   $"(<tg-time unix=\"{unixSeconds}\" format=\"r\">за розкладом</tg-time>)";
         }
 
         // UA: Готовий до вставки Discord timestamp-тег — той самий формат,

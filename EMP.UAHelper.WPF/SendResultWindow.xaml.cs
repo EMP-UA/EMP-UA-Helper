@@ -26,9 +26,6 @@ namespace EMP.UAHelper.WPF
 
     public partial class SendResultWindow : Window
     {
-        private static readonly SolidColorBrush Green = Make("#55C57A");
-        private static readonly SolidColorBrush Red = Make("#E0605A");
-
         internal SendResultWindow(
             Window owner,
             string title,
@@ -45,7 +42,8 @@ namespace EMP.UAHelper.WPF
             BtnOk.Content = okText;
 
             TxtHeader.Text = header;
-            TxtHeader.Foreground = allOk ? Green : Red;
+            TxtHeader.SetResourceReference(TextBlock.ForegroundProperty,
+                allOk ? ThemeKeys.StatusGreen : ThemeKeys.StatusRed);
 
             foreach (var row in rows)
                 PanelRows.Children.Add(BuildCard(row));
@@ -65,57 +63,54 @@ namespace EMP.UAHelper.WPF
         //     note/error and the ID. Line spacing is increased for readability.
         private static Border BuildCard(SendResultRow row)
         {
-            var accent = row.Success ? Green : Red;
+            var accentKey = row.Success ? ThemeKeys.StatusGreen : ThemeKeys.StatusRed;
 
             var head = new StackPanel { Orientation = Orientation.Horizontal };
-            head.Children.Add(new TextBlock
+            head.Children.Add(WithForeground(new TextBlock
             {
                 Text = row.Platform,
                 FontSize = 19,
                 FontWeight = FontWeights.Bold,
-                Foreground = Make("#E8E0F0"),
                 Margin = new Thickness(0, 0, 14, 0)
-            });
-            head.Children.Add(new TextBlock
+            }, ThemeKeys.TextPrim));
+            head.Children.Add(WithForeground(new TextBlock
             {
                 Text = row.Status,
                 FontSize = 19,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = accent
-            });
+                FontWeight = FontWeights.SemiBold
+            }, accentKey));
 
             var body = new StackPanel();
             body.Children.Add(head);
 
             if (!string.IsNullOrEmpty(row.Detail))
-                body.Children.Add(new TextBlock
+                body.Children.Add(WithForeground(new TextBlock
                 {
                     Text = row.Success ? $"ℹ {row.Detail}" : row.Detail,
                     FontSize = 15,
-                    Foreground = row.Success ? Make("#C989F3") : Make("#F0A09B"),
                     TextWrapping = TextWrapping.Wrap,
                     LineHeight = 22,
                     Margin = new Thickness(0, 8, 0, 0)
-                });
+                }, row.Success ? ThemeKeys.AccentText : ThemeKeys.StatusRedSoft));
 
             if (!string.IsNullOrEmpty(row.IdText))
-                body.Children.Add(new TextBlock
+                body.Children.Add(WithForeground(new TextBlock
                 {
                     Text = row.IdText,
                     FontSize = 14,
-                    Foreground = Make("#B8A8D0"),
                     Margin = new Thickness(0, 8, 0, 0)
-                });
+                }, ThemeKeys.TextSec));
 
-            return new Border
+            var card = new Border
             {
-                Background = Make("#1A1425"),
-                BorderBrush = accent,
                 BorderThickness = new Thickness(3, 1, 1, 1),
                 Padding = new Thickness(18, 14, 18, 16),
                 Margin = new Thickness(0, 0, 0, 12),
                 Child = body
             };
+            card.SetResourceReference(Border.BackgroundProperty, ThemeKeys.BgCard);
+            card.SetResourceReference(Border.BorderBrushProperty, accentKey);
+            return card;
         }
 
         private void BtnOk_Click(object sender, RoutedEventArgs e) => Close();
@@ -127,11 +122,12 @@ namespace EMP.UAHelper.WPF
             if (e.Key == Key.Escape || e.Key == Key.Enter) Close();
         }
 
-        private static SolidColorBrush Make(string hex)
+        // UA: Колір тексту з теми (ThemeKeys) — оновлюється разом із темою
+        // EN: Text color from the theme (ThemeKeys) — follows the theme
+        private static TextBlock WithForeground(TextBlock text, string key)
         {
-            var brush = new SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
-            brush.Freeze();
-            return brush;
+            text.SetResourceReference(TextBlock.ForegroundProperty, key);
+            return text;
         }
     }
 }

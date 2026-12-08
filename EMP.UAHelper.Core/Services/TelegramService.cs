@@ -119,6 +119,10 @@ namespace EMP.UAHelper.Core.Services
             var chat = TargetChat(chatIdOverride);
             var hasThumbnail = !string.IsNullOrEmpty(video.VideoId) || !string.IsNullOrEmpty(video.ThumbnailUrl);
 
+            // UA: Режим відправки шаблонного сповіщення — для розбору логу
+            // EN: The template send mode — for reading the log
+            await SafeLogInfoAsync($"[Telegram] template send: thumbnailAsPhoto={(_thumbnailAsPhoto ? "on" : "off")}, thumbnail={(hasThumbnail ? "yes" : "no")}");
+
             if (_thumbnailAsPhoto && hasThumbnail)
             {
                 note?.Invoke("надіслано як фото з мініатюрою (за налаштуванням) / sent as a photo with the thumbnail (per setting)");
@@ -226,6 +230,12 @@ namespace EMP.UAHelper.Core.Services
         private async Task SafeLogWarningAsync(string message)
         {
             try { await _log.LogWarningAsync(message); }
+            catch { }
+        }
+
+        private async Task SafeLogInfoAsync(string message)
+        {
+            try { await _log.LogInfoAsync(message); }
             catch { }
         }
 

@@ -1,0 +1,11 @@
+﻿<!-- UA: Спільні властивості для всіх проєктів рішення. Version — єдине джерело
+     версії застосунку: її читає AppInfo.Version (вікно «Про програму», рядок у
+     налаштуваннях, User-Agent запитів до YouTube)
+     EN: Properties shared by every project in the solution. Version is the single
+     source of the app version: AppInfo.Version reads it (the About window, the
+     line in settings, the User-Agent of YouTube requests) -->
+<Project>
+  <PropertyGroup>
+    <Version>1.6.0</Version>
+  </PropertyGroup>
+</Project>

@@ -1,17 +1,17 @@
 <!-- Author: EMP_UA | https://github.com/EMP-UA/EMP-UA-Helper -->
 <!-- Donate: https://ko-fi.com/emp_ua -->
-<!-- UA: Спільний темний стиль ComboBox — використовується у
+<!-- UA: Спільний стиль ComboBox у кольорах поточної теми — використовується у
      SendNotificationWindow, FirstRunWindow (вибір часової зони) та
      SettingsWindow. Підключений через App.xaml, щоб не дублювати.
-     EN: Shared dark ComboBox style — used by SendNotificationWindow,
+     EN: Shared ComboBox style in the current theme's colors — used by SendNotificationWindow,
      FirstRunWindow (timezone picker) and SettingsWindow. Merged via App.xaml
      so it isn't duplicated. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style x:Key="ComboItemStyle" TargetType="ComboBoxItem">
-        <Setter Property="Background" Value="#1A1425"/>
-        <Setter Property="Foreground" Value="#E8E0F0"/>
+        <Setter Property="Background" Value="{DynamicResource InputBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrim}"/>
         <Setter Property="Padding" Value="10,8"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Template">
@@ -24,12 +24,12 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="ItemBorder" Property="Background" Value="#3D2B5E"/>
-                            <Setter Property="Foreground" Value="#C989F3"/>
+                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource BgCardHov}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="ItemBorder" Property="Background" Value="#3D2B5E"/>
-                            <Setter Property="Foreground" Value="#C989F3"/>
+                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource BgCardHov}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -38,9 +38,9 @@
     </Style>
 
     <Style x:Key="ComboField" TargetType="ComboBox">
-        <Setter Property="Background" Value="#1A1425"/>
-        <Setter Property="Foreground" Value="#E8E0F0"/>
-        <Setter Property="BorderBrush" Value="#3D2B5E"/>
+        <Setter Property="Background" Value="{DynamicResource InputBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrim}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBd}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Height" Value="38"/>
         <Setter Property="FontSize" Value="14"/>
@@ -67,7 +67,7 @@
                                                 <ColumnDefinition Width="28"/>
                                             </Grid.ColumnDefinitions>
                                             <Path Grid.Column="1"
-                                                  Data="M0,0 L4,4 L8,0 Z" Fill="#C989F3"
+                                                  Data="M0,0 L4,4 L8,0 Z" Fill="{DynamicResource AccentText}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Border>
@@ -89,8 +89,8 @@
                                AllowsTransparency="True"
                                Focusable="False"
                                PopupAnimation="Slide">
-                            <Border Background="#1A1425"
-                                    BorderBrush="#8A46C1"
+                            <Border Background="{DynamicResource InputBg}"
+                                    BorderBrush="{DynamicResource Accent}"
                                     BorderThickness="1"
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                     MaxHeight="220">

@@ -1,0 +1,70 @@
+﻿<!-- Author: EMP_UA | https://github.com/EMP-UA/EMP-UA-Helper -->
+<!-- Donate: https://ko-fi.com/emp_ua -->
+<!-- UA: Вікно «Про програму» — версія, автор, ліцензія й посилання на GitHub,
+     історію змін і сторінку на сайті
+     EN: The About window — version, author, license and links to GitHub, the
+     change history and the website page -->
+<Window x:Class="EMP.UAHelper.WPF.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="480" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="{DynamicResource BgBase}">
+    <Window.Resources>
+        <Style x:Key="EmpButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource AccentBtn}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnAccent}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="24,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentHov}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BgCard}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource BgCardHov}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="28,24,28,24">
+        <TextBlock Text="⚡ EMP UA Helper" FontSize="22" FontWeight="Bold"
+                   Foreground="{DynamicResource AccentText}"/>
+        <TextBlock x:Name="TxtVersion" FontSize="15" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrim}" Margin="0,6,0,0"/>
+        <TextBlock x:Name="TxtDescription" FontSize="13" TextWrapping="Wrap"
+                   Foreground="{DynamicResource TextSec}" Margin="0,10,0,0"/>
+        <TextBlock x:Name="TxtAuthor" FontSize="13" TextWrapping="Wrap"
+                   Foreground="{DynamicResource TextSec}" Margin="0,8,0,0"/>
+
+        <Rectangle Height="1" Fill="{DynamicResource BdNorm}" Margin="0,16,0,0"/>
+
+        <!-- UA: Посилання відкриваються в браузері за замовчуванням; адреса — у підказці
+             EN: Links open in the default browser; the address is in the tooltip -->
+        <WrapPanel Margin="0,14,0,0">
+            <Button x:Name="BtnGitHub" Style="{StaticResource LinkButton}" Click="BtnGitHub_Click"/>
+            <Button x:Name="BtnChangelog" Style="{StaticResource LinkButton}" Click="BtnChangelog_Click"/>
+            <Button x:Name="BtnSite" Style="{StaticResource LinkButton}" Click="BtnSite_Click"/>
+        </WrapPanel>
+
+        <Button x:Name="BtnClose" Style="{StaticResource EmpButton}"
+                HorizontalAlignment="Right" Margin="0,10,0,0"
+                IsDefault="True" IsCancel="True" Click="BtnClose_Click"/>
+    </StackPanel>
+</Window>

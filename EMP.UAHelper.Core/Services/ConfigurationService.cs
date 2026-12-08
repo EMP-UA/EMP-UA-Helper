@@ -148,6 +148,20 @@ namespace EMP.UAHelper.Core.Services
         // EN: Whether to open the "📡 Send Notification" window right when
         //     the app starts (off by default — the tray icon only)
         public bool OpenSendWindowOnStartup { get; set; }
+
+        // UA: Скільки останніх надісланих повідомлень ручного режиму зберігати
+        //     в історії (файл history.json поруч з exe). 0 — історію вимкнено;
+        //     значення поза 0…20 приводиться до цього діапазону
+        // EN: How many recent manual-mode sent messages to keep in history
+        //     (the history.json file next to the exe). 0 — history disabled;
+        //     values outside 0…20 are clamped to that range
+        public int MessageHistoryLimit { get; set; } = MessageHistoryService.DefaultLimit;
+
+        // UA: Тема інтерфейсу: "dark" (типово) або "light". Порожнє, відсутнє
+        //     або невідоме значення трактується як "dark"
+        // EN: UI theme: "dark" (default) or "light". An empty, missing or
+        //     unknown value is treated as "dark"
+        public string Theme { get; set; } = AppThemeMode.Dark;
     }
 
     // UA: Іменований Discord-канал. Окремий клас, а не пара рядків, бо
@@ -188,6 +202,17 @@ namespace EMP.UAHelper.Core.Services
             Never => Never,
             _ => Failures
         };
+    }
+
+    // UA: Допустимі значення AppSettings.Theme
+    // EN: The allowed values of AppSettings.Theme
+    public static class AppThemeMode
+    {
+        public const string Dark = "dark";
+        public const string Light = "light";
+
+        public static string Normalize(string? value) =>
+            value?.Trim().ToLowerInvariant() == Light ? Light : Dark;
     }
 
     public class ConfigurationService

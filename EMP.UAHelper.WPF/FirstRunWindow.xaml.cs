@@ -13,7 +13,6 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using Color = System.Windows.Media.Color;
 
 using TextBox = System.Windows.Controls.TextBox;
 using Button = System.Windows.Controls.Button;
@@ -99,10 +98,8 @@ namespace EMP.UAHelper.WPF
             ChkUseDiscord.Content = _loc.Get("firstrun.use.discord");
             ChkUseTwitch.Content = _loc.Get("firstrun.use.twitch");
 
-            var active = new SolidColorBrush(Color.FromRgb(0x8A, 0x46, 0xC1));
-            var inactive = new SolidColorBrush(Color.FromRgb(0x1A, 0x14, 0x25));
-            BtnUA.Background = _loc.Language == UiLanguage.UA ? active : inactive;
-            BtnEN.Background = _loc.Language == UiLanguage.EN ? active : inactive;
+            ThemeService.MarkLanguageButton(BtnUA, _loc.Language == UiLanguage.UA);
+            ThemeService.MarkLanguageButton(BtnEN, _loc.Language == UiLanguage.EN);
         }
 
         private void BtnUA_Click(object sender, RoutedEventArgs e)

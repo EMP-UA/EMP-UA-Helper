@@ -19,7 +19,6 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using TextBox = System.Windows.Controls.TextBox;
 using Button = System.Windows.Controls.Button;
-using Color = System.Windows.Media.Color;
 
 namespace EMP.UAHelper.WPF
 {
@@ -27,6 +26,12 @@ namespace EMP.UAHelper.WPF
     {
         private readonly LocalizationService _loc;
         private readonly Action<AppSettings> _onSaved;
+
+        // UA: Ліміт історії на момент відкриття вікна — щоб відрізнити
+        //     вимкнення історії від збереження вже вимкненої
+        // EN: The history limit when the window opened — to tell turning
+        //     history off apart from saving it already off
+        private readonly int _initialHistoryLimit;
 
         private readonly string _settingsPath =
             Path.Combine(AppContext.BaseDirectory, "appsettings.json");
@@ -36,6 +41,7 @@ namespace EMP.UAHelper.WPF
             InitializeComponent();
             _loc = loc;
             _onSaved = onSaved;
+            _initialHistoryLimit = MessageHistoryService.NormalizeLimit(current.MessageHistoryLimit);
             _loc.LanguageChanged += ApplyLocalization;
 
             ApplyLocalization();
@@ -72,6 +78,9 @@ namespace EMP.UAHelper.WPF
             BuildResultDialogOptions();
             ResultDialogCombo.SelectedIndex = Array.IndexOf(ResultDialogModes, SendResultDialogMode.Normalize(s.SendResultDialog));
             ChkOpenSendOnStartup.IsChecked = s.OpenSendWindowOnStartup;
+            BuildHistoryLimitOptions(s.MessageHistoryLimit);
+            BuildThemeOptions();
+            ThemeCombo.SelectedIndex = Array.IndexOf(ThemeModes, AppThemeMode.Normalize(s.Theme));
 
             ChkUseTelegram.IsChecked = s.UseTelegram;
             ChkUseYoutube.IsChecked = s.UseYouTube;
@@ -125,6 +134,12 @@ namespace EMP.UAHelper.WPF
             TxtResultDialogHint.Text = _loc.Get("settings.result_dialog.hint");
             ChkOpenSendOnStartup.Content = _loc.Get("settings.open_send_on_startup");
             BuildResultDialogOptions();
+            TxtHistoryLimitLabel.Text = _loc.Get("settings.history.label");
+            TxtHistoryLimitHint.Text = _loc.Get("settings.history.hint");
+            BuildHistoryLimitOptions();
+            TxtThemeLabel.Text = _loc.Get("settings.theme.label");
+            TxtThemeHint.Text = _loc.Get("settings.theme.hint");
+            BuildThemeOptions();
             TxtGroupContent.Text = _loc.Get("settings.group.content");
             TxtGroupNotify.Text = _loc.Get("settings.group.notify");
             TxtSectionTelegram.Text = _loc.Get("firstrun.section.telegram");
@@ -165,16 +180,21 @@ namespace EMP.UAHelper.WPF
             TxtTwUrl.Text = _loc.Get("firstrun.tw.url");
             TxtTwUrlHint.Text = _loc.Get("firstrun.tw.url.hint");
             BtnSave.Content = _loc.Get("settings.save");
+            RunAppVersion.Text = string.Format(_loc.Get("about.version"), AppInfo.Version);
+            RunGitHub.Text = _loc.Get("about.github");
+            RunChangelog.Text = _loc.Get("about.changelog");
+            RunSite.Text = _loc.Get("about.site");
+            LinkGitHub.ToolTip = AppInfo.RepositoryUrl;
+            LinkChangelog.ToolTip = AppInfo.ChangelogUrl;
+            LinkSite.ToolTip = AppInfo.SiteUrl(_loc.Language);
 
             ChkUseTelegram.Content = _loc.Get("firstrun.use.telegram");
             ChkUseYoutube.Content = _loc.Get("firstrun.use.youtube");
             ChkUseDiscord.Content = _loc.Get("firstrun.use.discord");
             ChkUseTwitch.Content = _loc.Get("firstrun.use.twitch");
 
-            var active = new SolidColorBrush(Color.FromRgb(0x8A, 0x46, 0xC1));
-            var inactive = new SolidColorBrush(Color.FromRgb(0x1A, 0x14, 0x25));
-            BtnUA.Background = _loc.Language == UiLanguage.UA ? active : inactive;
-            BtnEN.Background = _loc.Language == UiLanguage.EN ? active : inactive;
+            ThemeService.MarkLanguageButton(BtnUA, _loc.Language == UiLanguage.UA);
+            ThemeService.MarkLanguageButton(BtnEN, _loc.Language == UiLanguage.EN);
         }
 
         // UA: Режими вікна результату — порядок збігається з порядком підписів
@@ -205,6 +225,66 @@ namespace EMP.UAHelper.WPF
 
             ResultDialogCombo.SelectedIndex = selected >= 0 ? selected : 1;
         }
+
+        // UA: Варіанти кількості записів історії повідомлень. Значення з
+        //     appsettings.json поза цим набором додається до списку окремим
+        //     пунктом, щоб не змінитись непомітно під час збереження.
+        //     ComboBox прив'язаний до рядків, значення береться за індексом.
+        // EN: The message history size options. A value from appsettings.json
+        //     outside this set is added to the list as its own item so it
+        //     doesn't change unnoticed on save. The ComboBox is bound to
+        //     strings and the value is taken by index.
+        private static readonly int[] HistoryLimitPresets = { 0, 3, 5, 10, 20 };
+        private int[] _historyLimits = HistoryLimitPresets;
+
+        // UA: current — значення з налаштувань; без нього зберігається поточний
+        //     вибір (перебудова підписів під час зміни мови)
+        // EN: current is the value from settings; without it the current choice
+        //     is kept (rebuilding the labels on a language switch)
+        private void BuildHistoryLimitOptions(int? current = null)
+        {
+            var index = HistoryLimitCombo.SelectedIndex;
+            var value = MessageHistoryService.NormalizeLimit(current
+                ?? (index >= 0 && index < _historyLimits.Length ? _historyLimits[index] : MessageHistoryService.DefaultLimit));
+
+            _historyLimits = HistoryLimitPresets.Contains(value)
+                ? HistoryLimitPresets
+                : HistoryLimitPresets.Append(value).Order().ToArray();
+
+            HistoryLimitCombo.ItemsSource = _historyLimits
+                .Select(v => v == 0 ? _loc.Get("settings.history.off") : v.ToString())
+                .ToList();
+            HistoryLimitCombo.SelectedIndex = Array.IndexOf(_historyLimits, value);
+        }
+
+        // UA: Теми — порядок збігається з порядком підписів у ThemeCombo;
+        //     ComboBox прив'язаний до рядків, значення береться за індексом
+        // EN: Themes — the order matches the label order in ThemeCombo; the
+        //     ComboBox is bound to strings and the value is taken by index
+        private static readonly string[] ThemeModes = { AppThemeMode.Dark, AppThemeMode.Light };
+
+        // UA: Підписи локалізовані, тож список перебудовується і під час зміни
+        //     мови, зберігаючи вибраний індекс
+        // EN: Labels are localized, so the list is rebuilt on a language
+        //     switch too, keeping the selected index
+        private void BuildThemeOptions()
+        {
+            var selected = ThemeCombo.SelectedIndex;
+
+            ThemeCombo.ItemsSource = new[]
+            {
+                _loc.Get("settings.theme.dark"),
+                _loc.Get("settings.theme.light")
+            };
+
+            ThemeCombo.SelectedIndex = selected >= 0 ? selected : 0;
+        }
+
+        private void LinkGitHub_Click(object sender, RoutedEventArgs e) => AboutWindow.OpenLink(AppInfo.RepositoryUrl);
+
+        private void LinkChangelog_Click(object sender, RoutedEventArgs e) => AboutWindow.OpenLink(AppInfo.ChangelogUrl);
+
+        private void LinkSite_Click(object sender, RoutedEventArgs e) => AboutWindow.OpenLink(AppInfo.SiteUrl(_loc.Language));
 
         private void BtnUA_Click(object sender, RoutedEventArgs e)
             => _loc.SetLanguage(UiLanguage.UA);
@@ -383,6 +463,38 @@ namespace EMP.UAHelper.WPF
                 return;
             }
 
+            // UA: Зменшення ліміту історії або "Вимкнено" безповоротно видаляє
+            //     збережені записи — лише після явного підтвердження. Вимкнення
+            //     історії підтверджується завжди, навіть порожньої; збереження
+            //     вже вимкненої — без питання. Відмова лишає вікно відкритим
+            //     без збереження, щоб вибір можна було змінити.
+            // EN: Lowering the history limit or choosing "Off" permanently deletes
+            //     stored entries — only after an explicit confirmation. Turning
+            //     history off is always confirmed, even when it's empty; saving it
+            //     already off asks nothing. Declining keeps the window open
+            //     without saving so the choice can be changed.
+            var historyLimit = HistoryLimitCombo.SelectedIndex >= 0
+                ? _historyLimits[HistoryLimitCombo.SelectedIndex]
+                : MessageHistoryService.DefaultLimit;
+            var history = new MessageHistoryService();
+            var storedCount = history.GetAll(MessageHistoryService.MaxLimit).Count;
+            var removedCount = storedCount - MessageHistoryService.NormalizeLimit(historyLimit);
+
+            var turningOff = historyLimit == 0 && _initialHistoryLimit != 0;
+
+            if (removedCount > 0 || turningOff)
+            {
+                var question = historyLimit != 0
+                    ? string.Format(_loc.Get("settings.history.trim_confirm"), removedCount, storedCount)
+                    : storedCount > 0
+                        ? string.Format(_loc.Get("settings.history.delete_confirm"), storedCount)
+                        : _loc.Get("settings.history.off_confirm");
+
+                if (System.Windows.MessageBox.Show(question, _loc.Get("app.name"),
+                        MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+                    return;
+            }
+
             var settings = new AppSettings
             {
                 TelegramBotToken = telegramToken.Trim(),
@@ -397,6 +509,10 @@ namespace EMP.UAHelper.WPF
                     ? ResultDialogModes[ResultDialogCombo.SelectedIndex]
                     : SendResultDialogMode.Failures,
                 OpenSendWindowOnStartup = ChkOpenSendOnStartup.IsChecked == true,
+                MessageHistoryLimit = historyLimit,
+                Theme = ThemeCombo.SelectedIndex >= 0
+                    ? ThemeModes[ThemeCombo.SelectedIndex]
+                    : AppThemeMode.Dark,
                 DiscordTestWebhookUrl = testWebhook,
                 DiscordRoleId = DiscordRoleId.Text.Trim(),
                 ChannelId = YoutubeChannelId.Text.Trim(),
@@ -413,6 +529,14 @@ namespace EMP.UAHelper.WPF
             var json = JsonSerializer.Serialize(settings,
                 new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(_settingsPath, json);
+
+            // UA: Зменшений ліміт одразу обрізає збережену історію; 0 видаляє її
+            // EN: A lowered limit trims the stored history right away; 0 deletes it
+            history.Trim(settings.MessageHistoryLimit);
+
+            // UA: Тема застосовується до всіх відкритих вікон одразу
+            // EN: The theme is applied to every open window right away
+            ThemeService.Apply(settings.Theme);
 
             _onSaved(settings);
 

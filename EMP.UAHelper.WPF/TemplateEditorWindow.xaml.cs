@@ -15,7 +15,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using Color = System.Windows.Media.Color;
 
 namespace EMP.UAHelper.WPF
 {
@@ -118,9 +117,8 @@ namespace EMP.UAHelper.WPF
         private static void SetCharCount(TextBlock target, int length, int limit)
         {
             target.Text = $"{length} / {limit}";
-            target.Foreground = length > limit
-                ? new SolidColorBrush(Color.FromRgb(0xE0, 0x60, 0x5A))
-                : new SolidColorBrush(Color.FromRgb(0x6A, 0x5A, 0x80));
+            target.SetResourceReference(TextBlock.ForegroundProperty,
+                length > limit ? ThemeKeys.StatusRed : ThemeKeys.TextDisabled);
         }
 
         // UA: Застосувати локалізацію до всіх елементів
@@ -158,10 +156,8 @@ namespace EMP.UAHelper.WPF
 
             // UA: Підсвічується активна мова
             // EN: The active language is highlighted
-            var active = new SolidColorBrush(Color.FromRgb(0x8A, 0x46, 0xC1));
-            var inactive = new SolidColorBrush(Color.FromRgb(0x1A, 0x14, 0x25));
-            BtnUA.Background = _loc.Language == UiLanguage.UA ? active : inactive;
-            BtnEN.Background = _loc.Language == UiLanguage.EN ? active : inactive;
+            ThemeService.MarkLanguageButton(BtnUA, _loc.Language == UiLanguage.UA);
+            ThemeService.MarkLanguageButton(BtnEN, _loc.Language == UiLanguage.EN);
         }
 
         // UA: Перемикач мови / EN: Language switcher
