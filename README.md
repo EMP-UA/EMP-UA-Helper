@@ -18,6 +18,9 @@
 **UA:** Огляд лише вікна "📡 Надіслати сповіщення" на версії 1.6: приклад повідомлення перед відправкою, шаблонний і повністю ручний режими. Відео українською; налаштування, шаблони й технічні деталі в ньому не розглядаються.
 **EN:** A walkthrough of the "📡 Send Notification" window only, on version 1.6: the message preview before sending, template and fully manual modes. The video is in Ukrainian; settings, templates and technical details are not covered.
 
+**UA:** Зображення вище — посилання на YouTube: GitHub не вбудовує YouTube-плеєр, а відеофайл безпосередньо в README обмежений [10 МБ на безкоштовному тарифі](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files) — для 5-хвилинного огляду замало.
+**EN:** The image above is a link to YouTube: GitHub doesn't embed a YouTube player, and a video file directly in the README is limited to [10 MB on the free plan](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files) — too small for a 5-minute walkthrough.
+
 ---
 
 ## ✨ Можливості / Features
