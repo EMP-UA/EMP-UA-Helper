@@ -11,6 +11,15 @@
 
 ---
 
+## 🎬 Відеоогляд / Video overview
+
+[![EMP-UA Helper — огляд вікна відправки / send window overview](https://img.youtube.com/vi/UK6Hbni64fE/maxresdefault.jpg)](https://www.youtube.com/watch?v=UK6Hbni64fE)
+
+**UA:** Огляд лише вікна "📡 Надіслати сповіщення" на версії 1.6: приклад повідомлення перед відправкою, шаблонний і повністю ручний режими. Відео українською; налаштування, шаблони й технічні деталі в ньому не розглядаються.
+**EN:** A walkthrough of the "📡 Send Notification" window only, on version 1.6: the message preview before sending, template and fully manual modes. The video is in Ukrainian; settings, templates and technical details are not covered.
+
+---
+
 ## ✨ Можливості / Features
 
 - **UA:** Одночасна відправка в Telegram і Discord, з окремим прикладом повідомлення для кожної платформи перед відправкою / **EN:** Simultaneous Telegram and Discord notifications, with a separate message preview for each platform before sending
